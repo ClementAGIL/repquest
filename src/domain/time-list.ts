@@ -1,24 +1,34 @@
-/** Reminder times typed as a list ("08:00, 12:30 18:30"). */
-import { isValidTime } from './reminder-plan';
+/** Edits of a list of reminder times ("HH:MM", sorted, unique). */
 import type { TimeOfDay } from './types';
 
 export const MAX_TIMES_PER_DAY = 8;
 
-/** "8:00" → "08:00"; null when not a valid time. */
-export function normaliseTime(text: string): TimeOfDay | null {
-  const m = /^(\d{1,2})[:h.](\d{2})$/.exec(text.trim());
-  if (!m) return null;
-  const time = `${m[1]!.padStart(2, '0')}:${m[2]}`;
-  return isValidTime(time) ? time : null;
+/** Adds a time (kept sorted, without duplicates, at most MAX_TIMES_PER_DAY). */
+export function addTime(times: readonly TimeOfDay[], time: TimeOfDay): TimeOfDay[] {
+  if (times.includes(time) || times.length >= MAX_TIMES_PER_DAY) return [...times];
+  return [...times, time].sort();
 }
 
-/** Parses a list of times (comma / space separated), sorted and de-duplicated; null if invalid. */
-export function parseTimeList(text: string): TimeOfDay[] | null {
-  const parts = text.split(/[\s,;]+/).filter(Boolean);
-  if (parts.length === 0 || parts.length > MAX_TIMES_PER_DAY) return null;
-  const times = parts.map(normaliseTime);
-  if (times.some((t) => t === null)) return null;
-  return [...new Set(times as TimeOfDay[])].sort();
+export function replaceTime(times: readonly TimeOfDay[], from: TimeOfDay, to: TimeOfDay) {
+  return addTime(
+    times.filter((t) => t !== from),
+    to,
+  );
 }
 
-export const formatTimeList = (times: readonly TimeOfDay[]) => times.join(', ');
+/** Removes a time; a list never becomes empty. */
+export function removeTime(times: readonly TimeOfDay[], time: TimeOfDay): TimeOfDay[] {
+  return times.length > 1 ? times.filter((t) => t !== time) : [...times];
+}
+
+/** "HH:MM" of a Date in local time. */
+export const timeOfDate = (d: Date): TimeOfDay =>
+  `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+/** A Date today at the given local time (for pickers). */
+export function dateAtTime(time: TimeOfDay, base: Date): Date {
+  const [h, m] = time.split(':').map(Number);
+  const d = new Date(base);
+  d.setHours(h ?? 0, m ?? 0, 0, 0);
+  return d;
+}

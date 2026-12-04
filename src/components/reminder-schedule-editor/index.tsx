@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/app-text';
 import { Card } from '@/components/card';
-import { CommitField } from '@/components/commit-field';
 import { SectionHeader } from '@/components/section-header';
+import { TimeListEditor } from '@/components/time-list-editor';
 import { db } from '@/db/client';
 import {
   reminderProfilesQuery,
   saveProfileTimes,
   weekScheduleQuery,
 } from '@/db/reminder-repository';
-import { formatTimeList, parseTimeList } from '@/domain/time-list';
+import type { TimeOfDay } from '@/domain/types';
 import { spacing } from '@/theme';
 import { WEEKDAYS_MONDAY_FIRST } from '@/utils/format';
 
@@ -18,24 +19,33 @@ import { DayRow } from './day-row';
 
 /** Reminder times per profile, and for each weekday its profile and usual session time (F7). */
 export function ReminderScheduleEditor() {
-  const [profiles] = useState(() => reminderProfilesQuery(db).all());
+  const [profiles, setProfiles] = useState(() => reminderProfilesQuery(db).all());
   const [week] = useState(() => weekScheduleQuery(db).all());
   const options = profiles.map((p) => ({ value: p.id, label: p.name }));
+
+  const setTimes = (id: string, times: TimeOfDay[]) => {
+    saveProfileTimes(db, id, times);
+    setProfiles((all) => all.map((p) => (p.id === id ? { ...p, times } : p)));
+  };
 
   return (
     <View style={styles.list}>
       <Card style={styles.card}>
-        <SectionHeader title="Reminder times" hint="One set of times per kind of day." />
+        <SectionHeader
+          title="Reminder times"
+          hint="One set of times per kind of day. Tap a time to change it."
+        />
         {profiles.map((p) => (
-          <CommitField
-            key={p.id}
-            label={p.name}
-            initialText={formatTimeList(p.times)}
-            keyboardType="numbers-and-punctuation"
-            parse={parseTimeList}
-            onCommit={(times) => saveProfileTimes(db, p.id, times)}
-            errorMessage="Times like 08:00, 12:30 (8 at most)."
-          />
+          <View key={p.id} style={styles.profile}>
+            <AppText variant="label" tone="muted">
+              {p.name}
+            </AppText>
+            <TimeListEditor
+              label={`${p.name} reminder`}
+              times={p.times}
+              onChange={(times) => setTimes(p.id, times)}
+            />
+          </View>
         ))}
       </Card>
       <Card style={styles.card}>
@@ -55,4 +65,5 @@ export function ReminderScheduleEditor() {
 const styles = StyleSheet.create({
   list: { gap: spacing.lg },
   card: { gap: spacing.md },
+  profile: { gap: spacing.xs },
 });
