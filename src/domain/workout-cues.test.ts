@@ -4,12 +4,12 @@ import { toWorkoutSteps } from './workout-plan';
 import { initWorkout, workoutReducer, type WorkoutState } from './workout-machine';
 import type { PlannedItem } from './program';
 
-const item = (end: 'manual' | 'tempo'): PlannedItem => ({
+const item = (end: 'manual' | 'tempo', sets = 2): PlannedItem => ({
   type: 'exercise',
   block: 1,
   exerciseId: end,
   prescription: {
-    sets: 2,
+    sets,
     reps: 3,
     seconds: null,
     loadKg: null,
@@ -43,21 +43,33 @@ describe('cuesBetween', () => {
     expect(cuesBetween(s, 3000, 9000)).toEqual(['rep', 'rep', 'double']);
   });
 
-  it('warns 10 s before the end of a rest, then 3-2-1 and a double beep', () => {
+  it('warns 10 s before the end of a rest between sets, then 3-2-1 and go', () => {
     let s = workoutReducer(start('manual'), { type: 'START_SET', now: 0 });
     s = workoutReducer(s, { type: 'TICK', now: 3000 });
     s = workoutReducer(s, { type: 'SET_DONE', now: 10_000 });
     expect(s.phase).toBe('rest');
-    expect(cuesBetween(s, 10_000, 40_000)).toEqual(['warn', 'tick', 'tick', 'tick', 'double']);
+    expect(cuesBetween(s, 10_000, 40_000)).toEqual(['warn', 'tick', 'tick', 'tick', 'go']);
+    // The next set starts by itself.
+    expect(workoutReducer(s, { type: 'TICK', now: 40_000 })).toMatchObject({
+      phase: 'work',
+      cursor: 1,
+    });
   });
 
-  it('nudges once 30 s after the rest ended without a start', () => {
-    let s = workoutReducer(start('manual'), { type: 'START_SET', now: 0 });
+  it('ends the rest between exercises on a double beep, then nudges once 30 s later', () => {
+    const steps = toWorkoutSteps(
+      [item('manual', 1), item('tempo')],
+      (id) => defs[id as 'manual' | 'tempo'],
+    );
+    let s = workoutReducer(initWorkout(steps, 0, 5), { type: 'START_SET', now: 0 });
     s = workoutReducer(s, { type: 'TICK', now: 3000 });
     s = workoutReducer(s, { type: 'SET_DONE', now: 10_000 });
-    s = workoutReducer(s, { type: 'TICK', now: 40_000 });
+    s = workoutReducer(s, { type: 'FEELING', value: 3, now: 11_000 });
+    expect(s.phase).toBe('transition');
+    expect(cuesBetween(s, 11_000, 41_000).at(-1)).toBe('double');
+    s = workoutReducer(s, { type: 'TICK', now: 41_000 });
     expect(s.phase).toBe('awaitingStart');
-    expect(cuesBetween(s, 40_000, 69_000)).toEqual([]);
-    expect(cuesBetween(s, 69_000, 71_000)).toEqual(['nudge']);
+    expect(cuesBetween(s, 41_000, 70_000)).toEqual([]);
+    expect(cuesBetween(s, 70_000, 72_000)).toEqual(['nudge']);
   });
 });

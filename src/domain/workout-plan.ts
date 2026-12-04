@@ -25,7 +25,7 @@ export interface WorkoutStep {
   tempoSecPerRep: number | null;
   /** Rest after this step (0 = none). After the last step of an item: the transition rest. */
   restAfterSec: number;
-  /** The next step starts by itself after the rest (circuits, intervals, side switch). */
+  /** The next step starts by itself when the rest ends (every step but an item's last). */
   autoStartNext: boolean;
   isCalibration: boolean;
   lastOfItem: boolean;
@@ -58,7 +58,7 @@ function setSteps(
         end,
         tempoSecPerRep: end === 'tempo' ? (def?.tempoSecPerRep ?? secPerRepDefault) : null,
         restAfterSec: lastSide ? p.restSec : SIDE_SWITCH_SEC,
-        autoStartNext: !lastSide,
+        autoStartNext: true,
         isCalibration: p.isCalibration && set === 0,
         lastOfItem: false,
       });

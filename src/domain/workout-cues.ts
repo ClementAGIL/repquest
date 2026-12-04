@@ -10,7 +10,7 @@ export type Cue =
   | 'tick'
   /** Long beep + vibration: go. */
   | 'go'
-  /** Double beep (+ vibration at the end of a rest): done. */
+  /** Double beep (+ vibration): done, or a rest is over and the next start waits for a tap. */
   | 'double'
   /** One beep per tempo repetition. */
   | 'rep'
@@ -59,15 +59,18 @@ function scheduleOf(s: WorkoutState): [number, Cue][] {
       ];
     }
     case 'rest':
-    case 'transition':
+    case 'transition': {
       if (end === null) return [];
+      // Between sets the next one starts by itself: the rest ends on "go".
+      const autoStart = s.phase === 'rest' && step?.autoStartNext === true;
       return [
         [end - REST_WARNING_MS, 'warn'],
         [end - 3000, 'tick'],
         [end - 2000, 'tick'],
         [end - 1000, 'tick'],
-        [end, 'double'],
+        [end, autoStart ? 'go' : 'double'],
       ];
+    }
     case 'awaitingStart':
       return [[s.phaseStartedAt + START_NUDGE_MS, 'nudge']];
     default:

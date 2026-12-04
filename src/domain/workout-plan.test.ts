@@ -40,6 +40,24 @@ describe('toWorkoutSteps', () => {
     ]);
   });
 
+  it('chains the sets of an exercise: the rest end starts the next set', () => {
+    const item: PlannedItem = {
+      type: 'exercise',
+      block: 1,
+      exerciseId: 'x',
+      prescription: {
+        sets: 3,
+        reps: 10,
+        seconds: null,
+        loadKg: 20,
+        restSec: 60,
+        isCalibration: false,
+        estimatedSec: 0,
+      },
+    };
+    expect(toWorkoutSteps([item], lookup).map((s) => s.autoStartNext)).toEqual([true, true, false]);
+  });
+
   it('marks only the first set of a calibrating exercise as the test set', () => {
     const calib: PlannedItem = {
       type: 'exercise',

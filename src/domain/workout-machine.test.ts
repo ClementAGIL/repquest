@@ -29,7 +29,7 @@ const start = (items: PlannedItem[]) => initWorkout(toWorkoutSteps(items, lookup
 const run = (s: WorkoutState, ...events: WorkoutEvent[]) => events.reduce(workoutReducer, s);
 
 describe('workout machine: a manual set', () => {
-  it('runs countdown → work → rest → awaitingStart', () => {
+  it('runs countdown → work → rest → work (the next set starts by itself)', () => {
     let s = start([item(pushup, 2)]);
     expect(s.phase).toBe('ready');
     s = run(s, { type: 'START_SET', now: T0 });
@@ -39,9 +39,9 @@ describe('workout machine: a manual set', () => {
     s = run(s, { type: 'SET_DONE', now: T0 + 30_000 });
     expect(s).toMatchObject({ phase: 'rest', endsAt: T0 + 60_000 });
     expect(s.records[0]).toMatchObject({ done: true, doneReps: 8 });
-    // The rest ends but the app waits for the user.
+    // The rest ends and the next set starts: no tap needed.
     s = run(s, { type: 'TICK', now: T0 + 60_000 });
-    expect(s).toMatchObject({ phase: 'awaitingStart', cursor: 1 });
+    expect(s).toMatchObject({ phase: 'work', cursor: 1, endsAt: null });
   });
 
   it('asks for the feeling after the last set, then shows the summary', () => {
@@ -107,8 +107,8 @@ describe('workout machine: automatic steps', () => {
     let s = start([item(tempoCurl, 2)]);
     s = run(s, { type: 'START_SET', now: T0 });
     s = run(s, { type: 'TICK', now: T0 + 10 * 60_000 });
-    // countdown → work (tempo) → rest → waits for the user at the 2nd set
-    expect(s).toMatchObject({ phase: 'awaitingStart', cursor: 1 });
+    // countdown → work (tempo) → rest → work (tempo) → asks how it felt
+    expect(s).toMatchObject({ phase: 'feedback', cursor: 1 });
   });
 });
 
@@ -129,7 +129,10 @@ describe('workout machine: controls', () => {
   it('adds 15 s of rest or skips it', () => {
     const resting = run(working(), { type: 'SET_DONE', now: T0 + 13_000 });
     expect(run(resting, { type: 'ADD_REST', now: T0 + 14_000 }).endsAt).toBe(T0 + 58_000);
-    expect(run(resting, { type: 'SKIP_REST', now: T0 + 14_000 }).phase).toBe('awaitingStart');
+    expect(run(resting, { type: 'SKIP_REST', now: T0 + 14_000 })).toMatchObject({
+      phase: 'work',
+      cursor: 1,
+    });
   });
 
   it('checks the current set when its box is tapped during work', () => {
