@@ -20,28 +20,36 @@ const text = (max: number) => z.string().trim().min(1).max(max);
 /** Only `media/<name>.<gif|webp>`: no sub-folders, no `..`, no absolute paths. */
 export const mediaPath = z.string().regex(/^media\/[A-Za-z0-9_-]{1,64}\.(gif|webp)$/);
 
-const equipmentId = z.union([
+export const equipmentIdSchema = z.union([
   z.enum(BUILT_IN_EQUIPMENT_IDS),
   z.templateLiteral(['custom_', z.string().regex(/^[a-z0-9_]{1,40}$/)]),
 ]);
+
+export const categorySchema = z.enum(['upper', 'lower', 'core', 'cardio']);
+export const implementSchema = z.enum([
+  'barbell',
+  'ez_bar',
+  'dumbbell_pair',
+  'dumbbell_single',
+  'kettlebell',
+]);
+export const endModeSchema = z.enum(['manual', 'tempo']);
 
 export const libraryExerciseSchema = z
   .strictObject({
     id,
     name: text(120),
-    category: z.enum(['upper', 'lower', 'core', 'cardio']),
-    requires: z.array(z.array(equipmentId).max(10)).max(5),
+    category: categorySchema,
+    requires: z.array(z.array(equipmentIdSchema).max(10)).max(5),
     kind: z.enum(['reps', 'time']),
     repMin: z.int().min(1).max(100).nullable(),
     repMax: z.int().min(1).max(100).nullable(),
     secondsMin: z.int().min(5).max(3600).nullable(),
     secondsMax: z.int().min(5).max(3600).nullable(),
     perSide: z.boolean(),
-    implement: z
-      .enum(['barbell', 'ez_bar', 'dumbbell_pair', 'dumbbell_single', 'kettlebell'])
-      .nullable(),
+    implement: implementSchema.nullable(),
     compound: z.boolean(),
-    endMode: z.enum(['manual', 'tempo']),
+    endMode: endModeSchema,
     tempoSecPerRep: z.number().min(1).max(10).nullable(),
     variantChain: id.nullable(),
     variantOrder: z.int().min(0).max(100).nullable(),

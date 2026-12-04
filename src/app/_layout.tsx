@@ -83,6 +83,10 @@ function RootNavigator() {
           options={{ ...pageHeader, title: 'Measurements' }}
         />
         <Stack.Screen name="settings/workout" options={{ ...pageHeader, title: 'Workout' }} />
+        <Stack.Screen
+          name="settings/backup"
+          options={{ ...pageHeader, title: 'Backup and reset' }}
+        />
         <Stack.Screen name="settings/equipment" options={{ ...pageHeader, title: 'Equipment' }} />
         <Stack.Screen
           name="settings/weights"

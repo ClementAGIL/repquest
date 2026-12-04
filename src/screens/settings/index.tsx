@@ -47,6 +47,11 @@ export function SettingsScreen() {
           }
           onPress={() => router.push('/settings/library')}
         />
+        <ListRow
+          title="Backup and reset"
+          subtitle="Export or restore your data, start again"
+          onPress={() => router.push('/settings/backup')}
+        />
         {__DEV__ ? (
           <ListRow
             title="Developer"
@@ -55,7 +60,7 @@ export function SettingsScreen() {
           />
         ) : null}
       </Card>
-      <ComingSoon feature="Backup and Health Connect" step={6} />
+      <ComingSoon feature="Health Connect" step={7} />
     </Screen>
   );
 }
