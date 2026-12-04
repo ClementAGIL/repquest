@@ -10,7 +10,11 @@ export type StoreKey =
   | 'settings'
   | 'profile'
   | 'onboarding_completed_at'
-  | 'active_variants';
+  | 'active_variants'
+  | 'day_program'
+  | 'cardio_state'
+  | 'xp_total'
+  | 'active_workout';
 
 type Executor = Pick<Database, 'select' | 'insert' | 'delete'>;
 
