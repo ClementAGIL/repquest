@@ -54,7 +54,8 @@ The decisions below **override the spec** where they differ.
 3. Onboarding + exercise library screens (editable cards: text, image, video). ✅
 4. Guided workout + Today screen + animated splash. ✅ The rest-end notification when the app is
    in the background moves to step 5.
-5. Notifications (weekly base, 14-day personalised layer, absence nudges, commitment, nudges).
+5. Notifications (one-shot rolling plan, personalised texts, follow-ups, commitment, Reminder health). ✅
+   Action buttons still to confirm on the phone.
 6. Progress + Settings (heatmap, stats, history, measurements, XP/badges, JSON export/import).
 7. Health Connect (write-only).
 
@@ -119,7 +120,11 @@ src/theme.ts      design tokens: colors, spacing, radius, typography
   reducer the workout screen drives with `TICK(now)`.
 - `progression.ts` / `cardio.ts` / `calibration.ts` update an exercise after a session;
   `plates.ts` turns loads into plates per side.
-- `reminder-plan.ts` + `reminder-messages.ts` produce the notifications to schedule.
+- `reminder-plan.ts` + `reminder-messages.ts` produce the notifications to schedule;
+  `notification-actions.ts` decides what the buttons do. `src/db/reminder-input.ts` gathers the
+  input; `src/services/notifications.ts` schedules (serialised `rescheduleReminders()`),
+  `notification-responses.ts` handles taps, `notification-task.ts` (loaded by `index.ts`, the app
+  entry) runs the background buttons.
 - `exercise-selection.ts` (the user's list: chains are one choice, 2 per category),
   `exercise-filter.ts` (Exercises tab), `custom-exercise.ts`, `time-list.ts`, `starting-levels.ts`.
 - Workout screen: `src/screens/workout/` (`use-workout.ts` drives the reducer with a 250 ms display

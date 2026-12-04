@@ -5,6 +5,22 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
 
 ## [Unreleased]
 
+### Step 5: notifications
+
+- Reminders at the times of each weekday, as one-shot notifications planned 42 days ahead and
+  rebuilt on every open, return to the app, end of workout and change of times. No more reminders
+  once the day is validated.
+- Texts built on your numbers for the next 15 days (streak, sessions, load gains), more insistent
+  after a missed day, a follow-up 15 minutes after an ignored reminder, a gear reminder 10 minutes
+  before the session and a Sunday-evening weekly review.
+- Buttons: Just 1 set (opens the 1-minute version), Later (+30 min), and the evening question
+  "What time tomorrow?" (1 h earlier, usual time, 1 h later) answered without opening the app.
+- Reminder times can be changed for today only.
+- Reminder health page: notifications, exact alarms, battery optimisation, app hibernation, next
+  reminder, test notification, and steps for your phone brand. A banner on Today when reminders
+  are blocked; a permission step at the end of the onboarding.
+- A notification when a rest ends while the app is in the background.
+
 ### Fixed after the step 4 review
 
 - A set ticked by hand stores its planned reps, load and duration (it counted as a failed set).

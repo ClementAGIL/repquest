@@ -60,4 +60,4 @@ Tick an item and add the fixing commit when it is done.
 ## Left over from step 4
 
 - [x] Replace an exercise mid-session (pick an alternative from the same category).
-- [ ] Rest-end alert when the app is in the background (moved to step 5, notifications).
+- [x] Rest-end alert when the app is in the background (moved to step 5, notifications).
