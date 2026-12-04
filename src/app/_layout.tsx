@@ -62,6 +62,16 @@ function RootNavigator() {
         <Stack.Screen name="workout" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="exercise/[id]" options={{ ...pageHeader, title: 'Exercise' }} />
         <Stack.Screen name="exercise/new" options={{ ...pageHeader, title: 'New exercise' }} />
+        <Stack.Screen name="settings/equipment" options={{ ...pageHeader, title: 'Equipment' }} />
+        <Stack.Screen
+          name="settings/weights"
+          options={{ ...pageHeader, title: 'Weights and plates' }}
+        />
+        <Stack.Screen name="settings/reminders" options={{ ...pageHeader, title: 'Reminders' }} />
+        <Stack.Screen
+          name="settings/library"
+          options={{ ...pageHeader, title: 'Exercise library' }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
         <Stack.Screen name="onboarding" />
