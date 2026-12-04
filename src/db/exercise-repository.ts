@@ -5,7 +5,7 @@
 import { randomUUID } from 'expo-crypto';
 import { and, eq } from 'drizzle-orm';
 
-import type { LibraryExercise } from '@/catalog/library-schema';
+import { libraryExerciseSchema, type LibraryExercise } from '@/catalog/library-schema';
 import { toExerciseRow } from '@/catalog/to-row';
 
 import type { Database } from './client';
@@ -51,9 +51,10 @@ export function setSelected(db: Database, ids: readonly string[], selected: bool
 /** Creates a custom exercise, already in the user's program. Returns its id. */
 export function createCustomExercise(db: Database, input: CustomExerciseInput): string {
   const id = `custom-${randomUUID().slice(0, 8)}`;
+  const valid = libraryExerciseSchema.parse({ ...input, id, media: null });
   db.transaction((tx) => {
     tx.insert(exercise)
-      .values(toExerciseRow({ ...input, id, media: null }, 'custom', 'custom', null))
+      .values(toExerciseRow(valid, 'custom', 'custom', null))
       .run();
     tx.insert(exerciseOverride).values({ exerciseId: id, selected: true }).run();
   });
@@ -65,7 +66,12 @@ export function updateCustomExercise(db: Database, id: string, input: CustomExer
     id: _id,
     source: _source,
     ...row
-  } = toExerciseRow({ ...input, id, media: null }, 'custom', 'custom', null);
+  } = toExerciseRow(
+    libraryExerciseSchema.parse({ ...input, id, media: null }),
+    'custom',
+    'custom',
+    null,
+  );
   db.update(exercise)
     .set(row)
     .where(and(eq(exercise.id, id), eq(exercise.source, 'custom')))

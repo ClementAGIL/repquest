@@ -10,10 +10,12 @@ type Props = {
   children: ReactNode;
   /** Set to false for screens that manage their own scrolling (lists). */
   scroll?: boolean;
+  /** True under a native header, which already handles the top inset. */
+  underHeader?: boolean;
 };
 
 /** Standard screen frame: safe area, background, padding and optional title. */
-export function Screen({ title, children, scroll = true }: Props) {
+export function Screen({ title, children, scroll = true, underHeader = false }: Props) {
   const content = (
     <>
       {title ? (
@@ -25,9 +27,14 @@ export function Screen({ title, children, scroll = true }: Props) {
     </>
   );
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={styles.safe}
+      edges={underHeader ? ['left', 'right'] : ['top', 'left', 'right']}
+    >
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content}>{content}</ScrollView>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {content}
+        </ScrollView>
       ) : (
         <View style={[styles.content, styles.fill]}>{content}</View>
       )}

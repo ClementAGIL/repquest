@@ -11,11 +11,12 @@ export function useExerciseList(): ExerciseView[] {
   return useMemo(() => data.map((r) => mergeExercise(r.exercise, r.override)), [data]);
 }
 
-/** One exercise by id, live; undefined while loading or when it does not exist. */
-export function useExercise(id: string): ExerciseView | undefined {
-  const { data } = useLiveQuery(exerciseByIdQuery(db, id), [id]);
-  return useMemo(() => {
+/** One exercise by id, live. `loaded` tells "not found" apart from "still loading". */
+export function useExercise(id: string): { exercise: ExerciseView | undefined; loaded: boolean } {
+  const { data, updatedAt } = useLiveQuery(exerciseByIdQuery(db, id), [id]);
+  const exercise = useMemo(() => {
     const row = data[0];
     return row ? mergeExercise(row.exercise, row.override) : undefined;
   }, [data]);
+  return { exercise, loaded: updatedAt !== undefined };
 }

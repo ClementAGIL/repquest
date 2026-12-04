@@ -7,7 +7,7 @@ import { StartupError } from '@/screens/startup-error';
 import { useAppFonts } from '@/hooks/use-app-fonts';
 import { useDatabase } from '@/hooks/use-database';
 import { useAppStore } from '@/store/app-store';
-import { colors } from '@/theme';
+import { colors, fontFamily } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -22,6 +22,15 @@ const navigationTheme = {
     border: colors.border,
   },
 };
+
+/** Native header for pages pushed over the tabs. */
+const pageHeader = {
+  headerShown: true,
+  headerStyle: { backgroundColor: colors.background },
+  headerTintColor: colors.text,
+  headerTitleStyle: { fontFamily: fontFamily.displaySemi },
+  headerShadowVisible: false,
+} as const;
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useAppFonts();
@@ -51,6 +60,8 @@ function RootNavigator() {
       <Stack.Protected guard={onboarded}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="workout" options={{ presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="exercise/[id]" options={{ ...pageHeader, title: 'Exercise' }} />
+        <Stack.Screen name="exercise/new" options={{ ...pageHeader, title: 'New exercise' }} />
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
         <Stack.Screen name="onboarding" />
