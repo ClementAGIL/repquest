@@ -1,0 +1,83 @@
+import { define } from './define';
+
+const timed = (min: number, max: number) =>
+  ({ kind: 'time', secondsMin: min, secondsMax: max, repMin: null, repMax: null }) as const;
+
+export const CARDIO = [
+  define({
+    id: 'exercise-bike',
+    name: 'Exercise bike',
+    category: 'cardio',
+    requires: [['exercise_bike']],
+    ...timed(300, 1800),
+    beginnerPick: true,
+    cue: 'Endurance: a pace where you can still talk.',
+    muscles: ['legs', 'heart'],
+  }),
+  define({
+    id: 'treadmill',
+    name: 'Treadmill walk or run',
+    category: 'cardio',
+    requires: [['treadmill']],
+    ...timed(300, 1800),
+    beginnerPick: true,
+    cue: 'Brisk walk or easy run; use the incline to make it harder.',
+    muscles: ['legs', 'heart'],
+  }),
+  define({
+    id: 'jump-rope',
+    name: 'Jump rope',
+    category: 'cardio',
+    requires: [['jump_rope']],
+    ...timed(30, 120),
+    cue: 'Small jumps on the balls of the feet, wrists turn the rope.',
+    muscles: ['calves', 'heart'],
+  }),
+  define({
+    id: 'rowing-machine',
+    name: 'Rowing machine',
+    category: 'cardio',
+    requires: [['rower']],
+    ...timed(300, 1800),
+    cue: 'Legs, then hips, then arms; reverse on the way back.',
+    muscles: ['legs', 'back', 'heart'],
+  }),
+  define({
+    id: 'elliptical',
+    name: 'Elliptical trainer',
+    category: 'cardio',
+    requires: [['elliptical']],
+    ...timed(300, 1800),
+    cue: 'Upright posture, push and pull with the arms too.',
+    muscles: ['legs', 'heart'],
+  }),
+  define({
+    id: 'jumping-jacks',
+    name: 'Jumping jacks',
+    category: 'cardio',
+    requires: [['bodyweight']],
+    ...timed(30, 60),
+    beginnerPick: true,
+    cue: 'Arms and legs out and in, stay light on your feet.',
+    muscles: ['heart', 'legs'],
+  }),
+  define({
+    id: 'burpee',
+    name: 'Burpee',
+    category: 'cardio',
+    requires: [['bodyweight']],
+    repMin: 5,
+    repMax: 15,
+    cue: 'Squat, jump the feet back, chest down, back up, jump.',
+    muscles: ['full body', 'heart'],
+  }),
+  define({
+    id: 'high-knees',
+    name: 'High knees',
+    category: 'cardio',
+    requires: [['bodyweight']],
+    ...timed(20, 40),
+    cue: 'Run on the spot, knees to hip height.',
+    muscles: ['legs', 'heart'],
+  }),
+];
