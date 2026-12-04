@@ -51,7 +51,7 @@ export type WorkoutEvent =
   | { type: 'ADD_REST'; now: number }
   | { type: 'TOGGLE_SET'; index: number; now: number }
   | { type: 'EDIT_SET'; index: number; patch: Partial<Omit<SetRecord, 'done' | 'doneAt'>> }
-  | { type: 'SET_PLANNED_LOAD'; itemIndex: number; loadKg: number }
+  | { type: 'SET_PLANNED_LOAD'; itemIndex: number; exerciseId: string; loadKg: number }
   | { type: 'REPLACE_EXERCISE'; itemIndex: number; steps: WorkoutStep[]; now: number }
   | { type: 'SKIP_EXERCISE'; now: number }
   | { type: 'FEELING'; value: Feeling; now: number }

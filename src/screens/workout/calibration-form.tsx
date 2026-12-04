@@ -43,7 +43,12 @@ export function CalibrationForm({ state, index, emptyKg, send }: Props) {
       index,
       patch: { doneKg: v.kg, doneReps: v.reps, repsInReserve: v.rir },
     });
-    send({ type: 'SET_PLANNED_LOAD', itemIndex: step.itemIndex, loadKg: v.kg });
+    send({
+      type: 'SET_PLANNED_LOAD',
+      itemIndex: step.itemIndex,
+      exerciseId: step.exerciseId,
+      loadKg: v.kg,
+    });
   };
   const save = (patch: { kg?: number; reps?: number; rir?: number }) => {
     const next = { kg: patch.kg ?? kg, reps: patch.reps ?? reps, rir: patch.rir ?? rir };

@@ -6,6 +6,7 @@ import type { WorkoutEvent, WorkoutState } from '@/domain/workout-machine';
 import { spacing } from '@/theme';
 import { formatDuration } from '@/utils/format';
 
+import type { PlannedItem } from '@/domain/program';
 import { setLabel, stepTarget } from './step-labels';
 import type { WorkoutContext } from './use-workout-context';
 
@@ -13,6 +14,8 @@ type Props = {
   state: WorkoutState;
   now: number;
   ctx: WorkoutContext;
+  /** Type of the planned item of the current step (circuits and intervals count rounds). */
+  itemType: PlannedItem['type'] | undefined;
   send: (e: WorkoutEvent) => void;
 };
 
@@ -27,7 +30,7 @@ const PHASE_TITLE: Partial<Record<WorkoutState['phase'], string>> = {
 };
 
 /** The current exercise in large: name, set X / N, target, load, timer, main button. */
-export function StepView({ state, now, ctx, send }: Props) {
+export function StepView({ state, now, ctx, itemType, send }: Props) {
   const step = state.steps[state.cursor];
   if (!step) return null;
   const def = ctx.defs.get(step.exerciseId);
@@ -51,7 +54,7 @@ export function StepView({ state, now, ctx, send }: Props) {
       <AppText variant="title" accessibilityRole="header">
         {ctx.nameOf(step.exerciseId)}
       </AppText>
-      <AppText tone="muted">{setLabel(state, ctx)}</AppText>
+      <AppText tone="muted">{setLabel(state, itemType)}</AppText>
       <AppText variant="heading">{stepTarget(step)}</AppText>
       {load ? <AppText>{load}</AppText> : null}
       {step.isCalibration ? (

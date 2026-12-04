@@ -14,6 +14,7 @@ import { CalibrationForm } from './calibration-form';
 import { Controls } from './controls';
 import { FeelingView } from './feeling-view';
 import { Overview } from './overview';
+import { ReplaceSheet } from './replace-sheet';
 import { StepView } from './step-view';
 import { SummaryView } from './summary-view';
 import { useWorkout } from './use-workout';
@@ -31,6 +32,7 @@ export function WorkoutScreen() {
   const ctx = useWorkoutContext();
   const playSplash = useAppStore((s) => s.playSplash);
   const [showOverview, setShowOverview] = useState(false);
+  const [replacing, setReplacing] = useState(false);
 
   const close = () => {
     router.back();
@@ -66,12 +68,27 @@ export function WorkoutScreen() {
   }
   // The test set of the current exercise, once done: its load sets the next sets.
   const calibrationIndex = state.steps.findIndex(
-    (s, i) => s.isCalibration && s.itemIndex === step?.itemIndex && state.records[i]?.done,
+    (s, i) =>
+      s.isCalibration &&
+      s.itemIndex === step?.itemIndex &&
+      s.exerciseId === step.exerciseId &&
+      state.records[i]?.done,
   );
+
+  const canReplace =
+    step !== undefined &&
+    active.program.items[step.itemIndex]?.type === 'exercise' &&
+    ['ready', 'awaitingStart', 'rest', 'transition'].includes(state.phase);
 
   return (
     <Frame>
-      <StepView state={state} now={now} ctx={ctx} send={send} />
+      <StepView
+        state={state}
+        now={now}
+        ctx={ctx}
+        itemType={step ? active.program.items[step.itemIndex]?.type : undefined}
+        send={send}
+      />
       {calibrationIndex !== -1 ? (
         <CalibrationForm
           key={calibrationIndex}
@@ -86,7 +103,17 @@ export function WorkoutScreen() {
         send={send}
         showOverview={showOverview}
         onToggleOverview={() => setShowOverview((v) => !v)}
+        onReplace={canReplace ? () => setReplacing(true) : undefined}
       />
+      {replacing && step ? (
+        <ReplaceSheet
+          state={state}
+          program={active.program}
+          itemIndex={step.itemIndex}
+          send={send}
+          onClose={() => setReplacing(false)}
+        />
+      ) : null}
       {showOverview ? <Overview state={state} ctx={ctx} send={send} /> : null}
     </Frame>
   );

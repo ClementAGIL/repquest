@@ -183,8 +183,20 @@ describe('workout machine: controls', () => {
   });
 
   it('applies the calibrated load to the remaining sets', () => {
-    const s = run(working(), { type: 'SET_PLANNED_LOAD', itemIndex: 0, loadKg: 12 });
+    const s = run(working(), {
+      type: 'SET_PLANNED_LOAD',
+      itemIndex: 0,
+      exerciseId: 'pushup',
+      loadKg: 12,
+    });
     expect(s.steps.map((st) => st.loadKg)).toEqual([12, 12]);
+    const other = run(working(), {
+      type: 'SET_PLANNED_LOAD',
+      itemIndex: 0,
+      exerciseId: 'x',
+      loadKg: 12,
+    });
+    expect(other.steps.map((st) => st.loadKg)).toEqual([null, null]);
   });
 });
 

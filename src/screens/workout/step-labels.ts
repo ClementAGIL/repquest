@@ -1,23 +1,19 @@
+import type { PlannedItem } from '@/domain/program';
 import type { WorkoutState } from '@/domain/workout-machine';
 import type { WorkoutStep } from '@/domain/workout-plan';
-
-import type { WorkoutContext } from './use-workout-context';
 
 const SIDE = { L: 'left side', R: 'right side' } as const;
 
 /** "Set 2 / 3 · left side", or "Round 2 / 3" in a circuit / interval session. */
-export function setLabel(state: WorkoutState, ctx: WorkoutContext): string {
+export function setLabel(state: WorkoutState, itemType: PlannedItem['type'] | undefined): string {
   const step = state.steps[state.cursor];
   if (!step) return '';
   const sameExercise = state.steps.filter(
     (s) =>
       s.itemIndex === step.itemIndex && s.exerciseId === step.exerciseId && s.side === step.side,
   );
-  const rounds = state.steps.some(
-    (s) => s.itemIndex === step.itemIndex && s.exerciseId !== step.exerciseId,
-  );
-  const def = ctx.defs.get(step.exerciseId);
-  const word = rounds || (def?.category === 'cardio' && sameExercise.length > 1) ? 'Round' : 'Set';
+  const rounds = itemType === 'circuit' || (itemType === 'cardio' && sameExercise.length > 1);
+  const word = rounds ? 'Round' : 'Set';
   const label = `${word} ${step.setIndex + 1} / ${sameExercise.length}`;
   return step.side ? `${label} · ${SIDE[step.side]}` : label;
 }

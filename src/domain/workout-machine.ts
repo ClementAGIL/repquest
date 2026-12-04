@@ -61,7 +61,9 @@ export function workoutReducer(s: WorkoutState, e: WorkoutEvent): WorkoutState {
       return {
         ...s,
         steps: s.steps.map((st, i) =>
-          st.itemIndex === e.itemIndex && !s.records[i]?.done ? { ...st, loadKg: e.loadKg } : st,
+          st.itemIndex === e.itemIndex && st.exerciseId === e.exerciseId && !s.records[i]?.done
+            ? { ...st, loadKg: e.loadKg }
+            : st,
         ),
       };
 

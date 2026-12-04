@@ -10,10 +10,12 @@ type Props = {
   send: (e: WorkoutEvent) => void;
   showOverview: boolean;
   onToggleOverview: () => void;
+  /** Shown when the current exercise can be replaced. */
+  onReplace?: () => void;
 };
 
-/** Pause, skip the exercise, open its card, the set list, finish now. */
-export function Controls({ state, send, showOverview, onToggleOverview }: Props) {
+/** Pause, skip or replace the exercise, open its card, the set list, finish now. */
+export function Controls({ state, send, showOverview, onToggleOverview, onReplace }: Props) {
   const now = () => Date.now();
   const step = state.steps[state.cursor];
   const canPause = ['work', 'rest', 'awaitingStart'].includes(state.phase);
@@ -38,6 +40,7 @@ export function Controls({ state, send, showOverview, onToggleOverview }: Props)
       {state.phase !== 'paused' ? (
         <Small label="Skip exercise" onPress={() => send({ type: 'SKIP_EXERCISE', now: now() })} />
       ) : null}
+      {onReplace ? <Small label="Replace" onPress={onReplace} /> : null}
       {step ? (
         <Small
           label="Card"
