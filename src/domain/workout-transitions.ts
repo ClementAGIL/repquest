@@ -1,5 +1,5 @@
 /** Phase transitions shared by the workout reducer (pure). */
-import type { Phase, WorkoutState } from './workout-state';
+import type { Phase, SetRecord, WorkoutState } from './workout-state';
 import { emptyRecord } from './workout-state';
 import type { WorkoutStep } from './workout-plan';
 import { activeAt, effectiveMs, stopEffective } from './workout-time';
@@ -35,25 +35,30 @@ export function completeCurrent(s: WorkoutState, now: number): WorkoutState {
   const step = s.steps[s.cursor];
   if (!step) return s;
   const records = [...s.records];
-  const prev = records[s.cursor] ?? emptyRecord();
-  records[s.cursor] = {
-    ...prev,
-    done: true,
-    doneAt: now,
-    doneReps: prev.doneReps ?? step.reps,
-    doneKg: prev.doneKg ?? step.loadKg,
-    doneSeconds: prev.doneSeconds ?? step.seconds,
-  };
+  records[s.cursor] = markDone(records[s.cursor] ?? emptyRecord(), step, now);
   const next = { ...s, records };
   if (step.lastOfItem) return enter(next, 'feedback', now, null);
   return enter(next, 'rest', now, now + step.restAfterSec * 1000);
 }
 
+/** A done set keeps what the user entered and takes the planned values for the rest. */
+export function markDone(record: SetRecord, step: WorkoutStep, now: number): SetRecord {
+  return {
+    ...record,
+    done: true,
+    doneAt: now,
+    doneReps: record.doneReps ?? step.reps,
+    doneKg: record.doneKg ?? step.loadKg,
+    doneSeconds: record.doneSeconds ?? step.seconds,
+  };
+}
+
+const isPending = (s: WorkoutState, i: number) =>
+  s.records[i]?.done === false && !s.skippedItems.includes(s.steps[i]!.itemIndex);
+
 /** Index of the next step after `from` that is neither done nor in a skipped item; -1 if none. */
 export function nextPending(s: WorkoutState, from: number): number {
-  return s.records.findIndex(
-    (r, i) => i > from && !r.done && !s.skippedItems.includes(s.steps[i]!.itemIndex),
-  );
+  return s.records.findIndex((_, i) => i > from && isPending(s, i));
 }
 
 /** Moves the cursor to the next pending step and waits (or starts it when automatic). */
@@ -66,8 +71,14 @@ export function advance(s: WorkoutState, now: number, autoStart: boolean): Worko
 }
 
 export function afterRest(s: WorkoutState, now: number): WorkoutState {
+  if (s.phase === 'transition') {
+    // The cursor already shows the next exercise; it may have been ticked or skipped meanwhile.
+    const cursor = isPending(s, s.cursor) ? s.cursor : nextPending(s, s.cursor);
+    if (cursor === -1) return enter(s, 'summary', now, null);
+    return enter({ ...s, cursor }, 'awaitingStart', now, null);
+  }
   const step = s.steps[s.cursor]!;
-  return advance(s, now, s.phase === 'rest' && step.autoStartNext);
+  return advance(s, now, step.autoStartNext);
 }
 
 /** Applies every timer that expired up to `now` (several after a long background period). */

@@ -63,9 +63,23 @@ describe('workout machine: a manual set', () => {
       { type: 'SET_DONE', now: T0 + 20_000 },
       { type: 'FEELING', value: 2, now: T0 + 21_000 },
     );
-    expect(s).toMatchObject({ phase: 'transition', endsAt: T0 + 51_000 });
+    expect(s).toMatchObject({ phase: 'transition', endsAt: T0 + 51_000, cursor: 1 });
     s = run(s, { type: 'TICK', now: T0 + 51_000 });
     expect(s).toMatchObject({ phase: 'awaitingStart', cursor: 1 });
+  });
+
+  it('skips the upcoming exercise during the transition', () => {
+    let s = start([item(pushup, 1), item(lunge, 1, 2), item(pushup, 1, 3)]);
+    s = run(s, { type: 'START_SET', now: T0 }, { type: 'TICK', now: T0 + 3000 });
+    s = run(
+      s,
+      { type: 'SET_DONE', now: T0 + 20_000 },
+      { type: 'FEELING', value: 2, now: T0 + 21_000 },
+      { type: 'SKIP_EXERCISE', now: T0 + 22_000 },
+    );
+    expect(s.skippedItems).toEqual([1]);
+    expect(s).toMatchObject({ phase: 'awaitingStart', cursor: 3 });
+    expect(s.records[0]?.done).toBe(true);
   });
 });
 
@@ -131,6 +145,20 @@ describe('workout machine: controls', () => {
     expect(s.records[2]?.done).toBe(false);
     s = run(s, { type: 'TOGGLE_SET', index: 0, now: T0 });
     expect(s).toMatchObject({ phase: 'awaitingStart', cursor: 1 });
+  });
+
+  it('stores the planned values of a set ticked by hand and keeps corrections on untick', () => {
+    let s = start([item(pushup, 3)]);
+    s = run(s, { type: 'TOGGLE_SET', index: 2, now: T0 });
+    expect(s.records[2]).toMatchObject({ done: true, doneReps: 8, doneAt: T0 });
+    s = run(
+      s,
+      { type: 'EDIT_SET', index: 2, patch: { doneReps: 5 } },
+      { type: 'TOGGLE_SET', index: 2, now: T0 + 1 },
+    );
+    expect(s.records[2]).toMatchObject({ done: false, doneReps: 5, doneAt: null });
+    s = run(s, { type: 'TOGGLE_SET', index: 2, now: T0 + 2 });
+    expect(s.records[2]).toMatchObject({ done: true, doneReps: 5 });
   });
 
   it('records a deviation from the plan', () => {

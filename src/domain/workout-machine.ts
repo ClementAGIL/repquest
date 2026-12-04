@@ -21,6 +21,7 @@ import {
   afterRest,
   completeCurrent,
   enter,
+  markDone,
   nextPending,
   tick,
 } from './workout-transitions';
@@ -69,7 +70,7 @@ export function workoutReducer(s: WorkoutState, e: WorkoutEvent): WorkoutState {
 
     case 'SKIP_EXERCISE': {
       const step = s.steps[s.cursor];
-      if (!step || ['summary', 'done', 'paused'].includes(s.phase)) return s;
+      if (!step || ['summary', 'done', 'paused', 'feedback'].includes(s.phase)) return s;
       const skipped = { ...s, skippedItems: [...s.skippedItems, step.itemIndex] };
       return advance(skipped, e.now, false);
     }
@@ -78,8 +79,11 @@ export function workoutReducer(s: WorkoutState, e: WorkoutEvent): WorkoutState {
       if (s.phase !== 'feedback') return s;
       const step = s.steps[s.cursor]!;
       const withFeeling = { ...s, feelings: { ...s.feelings, [step.itemIndex]: e.value } };
-      if (nextPending(s, s.cursor) === -1) return enter(withFeeling, 'summary', e.now, null);
-      return enter(withFeeling, 'transition', e.now, e.now + step.restAfterSec * 1000);
+      const upcoming = nextPending(s, s.cursor);
+      if (upcoming === -1) return enter(withFeeling, 'summary', e.now, null);
+      // During the transition the cursor shows (and Skip / Card act on) the next exercise.
+      const moved = { ...withFeeling, cursor: upcoming };
+      return enter(moved, 'transition', e.now, e.now + step.restAfterSec * 1000);
     }
 
     case 'PAUSE':
@@ -113,8 +117,12 @@ function toggleSet(s: WorkoutState, index: number, now: number): WorkoutState {
   const record = s.records[index];
   if (!record) return s;
   if (index === s.cursor && s.phase === 'work' && !record.done) return completeCurrent(s, now);
+  const step = s.steps[index]!;
   const records = [...s.records];
-  records[index] = record.done ? emptyRecord() : { ...record, done: true, doneAt: now };
+  // Unticking keeps the corrected values, so ticking again restores them.
+  records[index] = record.done
+    ? { ...record, done: false, doneAt: null }
+    : markDone(record, step, now);
   const next = { ...s, records };
   // Checking the set the user is about to start moves on to the next one.
   if (index === s.cursor && !record.done && (s.phase === 'ready' || s.phase === 'awaitingStart')) {
