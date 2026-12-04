@@ -4,7 +4,13 @@ import type { Database } from './client';
 import { keyValue } from './schema';
 
 /** Keys of the key/value table; one place so they never collide. */
-export type StoreKey = 'starter_version' | 'library_info';
+export type StoreKey =
+  | 'starter_version'
+  | 'library_info'
+  | 'settings'
+  | 'profile'
+  | 'onboarding_completed_at'
+  | 'active_variants';
 
 type Executor = Pick<Database, 'select' | 'insert'>;
 
