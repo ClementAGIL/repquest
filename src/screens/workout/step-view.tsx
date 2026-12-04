@@ -42,7 +42,7 @@ function timerText(state: WorkoutState, now: number): string | null {
 }
 
 /**
- * The step in large: name, set X / N, target, load, how to do it, timer, main button. During a
+ * The step in large: name, set X / N, target, load, timer, main button, then how to do it. During a
  * rest between sets it shows the upcoming set, so its load can be prepared.
  */
 export function StepView({ state, now, ctx, itemType, send }: Props) {
@@ -64,6 +64,12 @@ export function StepView({ state, now, ctx, itemType, send }: Props) {
       <AppText tone="muted">{setLabel(state, index, itemType)}</AppText>
       <AppText variant="heading">{stepTarget(step)}</AppText>
       {load ? <AppText variant="bodyStrong">{load}</AppText> : null}
+      {timer ? (
+        <AppText variant="timer" style={styles.timer} accessibilityLiveRegion="polite">
+          {timer}
+        </AppText>
+      ) : null}
+      <MainAction state={state} send={send} />
       {step.isCalibration && waiting ? (
         <CalibrationIntro suggestedLoad={ctx.testLoadOf(step.exerciseId)} />
       ) : step.isCalibration ? (
@@ -76,12 +82,6 @@ export function StepView({ state, now, ctx, itemType, send }: Props) {
         exercise={ctx.defs.get(step.exerciseId)}
         compact={!waiting}
       />
-      {timer ? (
-        <AppText variant="timer" style={styles.timer} accessibilityLiveRegion="polite">
-          {timer}
-        </AppText>
-      ) : null}
-      <MainAction state={state} send={send} />
     </View>
   );
 }
