@@ -7,6 +7,7 @@ export const ONBOARDING_STEPS = [
   'weights',
   'exercises',
   'reminders',
+  'notifications',
 ] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 

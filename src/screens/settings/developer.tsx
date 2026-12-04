@@ -7,6 +7,7 @@ import { Screen } from '@/components/screen';
 import { SectionHeader } from '@/components/section-header';
 import { db } from '@/db/client';
 import { resetOnboarding } from '@/db/settings-repository';
+import { sendSampleNotification } from '@/services/notifications';
 import { useAppStore } from '@/store/app-store';
 import { spacing } from '@/theme';
 
@@ -49,6 +50,22 @@ export function DeveloperSettings() {
           label="Play the short splash"
           variant="secondary"
           onPress={() => playSplash('short')}
+        />
+      </Card>
+      <Card style={styles.card}>
+        <SectionHeader
+          title="Notifications"
+          hint="Arrives in 5 s with its buttons. Lock the phone to try them in the background."
+        />
+        <Button
+          label="Send a reminder"
+          variant="secondary"
+          onPress={() => void sendSampleNotification('reminder')}
+        />
+        <Button
+          label="Send the evening question"
+          variant="secondary"
+          onPress={() => void sendSampleNotification('commitment')}
         />
       </Card>
       <AppText variant="caption" tone="muted">

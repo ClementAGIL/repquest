@@ -15,6 +15,11 @@ const LINKS: { title: string; subtitle: string; href: Href }[] = [
     href: '/settings/weights',
   },
   { title: 'Reminders', subtitle: 'Times per day and your week', href: '/settings/reminders' },
+  {
+    title: 'Reminder health',
+    subtitle: 'Check that reminders arrive on time',
+    href: '/settings/reminder-health',
+  },
 ];
 
 export function SettingsScreen() {

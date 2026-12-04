@@ -12,6 +12,7 @@ import { spacing } from '@/theme';
 import { DayGauge } from './day-gauge';
 import { GearList } from './gear-list';
 import { ProgramList } from './program-list';
+import { ReminderWarning } from './reminder-warning';
 import { TodayHeader } from './today-header';
 
 const start = (mode: 'full' | 'minimum' | 'bonus') =>
@@ -26,6 +27,7 @@ export function TodayScreen() {
   return (
     <Screen title="Today">
       <TodayHeader stats={stats} />
+      <ReminderWarning />
       <DayGauge seconds={stats.todaySeconds} minMinutes={today.minDailyMinutes} done={done} />
       <Card style={styles.card}>
         <AppText variant="heading">{DAY_TYPE_LABEL[program.dayType]}</AppText>
