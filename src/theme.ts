@@ -16,6 +16,8 @@ export const colors = {
   border: '#323844',
   success: '#4CC38A',
   danger: '#FF5C5C',
+  /** Behind dialogs. */
+  scrim: 'rgba(22, 24, 29, 0.85)',
 } as const;
 
 export const spacing = {
@@ -47,6 +49,7 @@ export const fontFamily = {
 } as const;
 
 export const typography = {
+  timer: { fontFamily: fontFamily.display, fontSize: 96, lineHeight: 104 },
   hero: { fontFamily: fontFamily.display, fontSize: 40, lineHeight: 44 },
   title: { fontFamily: fontFamily.display, fontSize: 32, lineHeight: 36 },
   heading: { fontFamily: fontFamily.displaySemi, fontSize: 22, lineHeight: 26 },
