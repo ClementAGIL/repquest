@@ -76,6 +76,14 @@ export const libraryExerciseSchema = z
 
 export type LibraryExercise = z.infer<typeof libraryExerciseSchema>;
 
+/** Animation and steps for one of the app's built-in starter exercises (they ship without). */
+export const starterGuideSchema = z.strictObject({
+  media: mediaPath.nullable(),
+  instructions: z.array(text(600)).max(20),
+});
+
+export type StarterGuide = z.infer<typeof starterGuideSchema>;
+
 export const libraryExercisesFileSchema = z.strictObject({
   formatVersion: z.literal(LIBRARY_FORMAT_VERSION),
   exercises: z
@@ -84,6 +92,11 @@ export const libraryExercisesFileSchema = z.strictObject({
     .refine((list) => new Set(list.map((e) => e.id)).size === list.length, {
       message: 'duplicate exercise ids',
     }),
+  /** Keyed by starter exercise id; optional (older libraries have none). */
+  starterGuides: z
+    .record(id, starterGuideSchema)
+    .refine((guides) => Object.keys(guides).length <= 500, { message: 'too many starter guides' })
+    .optional(),
 });
 
 export const libraryManifestSchema = z.strictObject({

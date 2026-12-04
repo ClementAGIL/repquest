@@ -10,6 +10,7 @@ import {
   libraryManifestSchema,
   type LibraryExercise,
   type LibraryManifest,
+  type StarterGuide,
 } from './library-schema';
 
 /** Biggest exercises.json accepted (the real file is a few MB). */
@@ -39,14 +40,24 @@ export function parseManifest(text: string): LibraryManifest {
   return result.data;
 }
 
+export interface ParsedLibrary {
+  exercises: LibraryExercise[];
+  starterGuides: Record<string, StarterGuide>;
+}
+
 export function parseExercises(text: string, manifest: LibraryManifest): LibraryExercise[] {
+  return parseLibraryFile(text, manifest).exercises;
+}
+
+/** exercises.json, checked against the manifest (count, every media listed). */
+export function parseLibraryFile(text: string, manifest: LibraryManifest): ParsedLibrary {
   const result = libraryExercisesFileSchema.safeParse(parseJson(text, 'exercises.json'));
   if (!result.success) {
     const issue = result.error.issues[0];
     const where = issue ? ` (${issue.path.join('.')}: ${issue.message})` : '';
     throw new LibraryImportError(`exercises.json does not match the format${where}.`);
   }
-  const { exercises } = result.data;
+  const { exercises, starterGuides = {} } = result.data;
   if (exercises.length !== manifest.exerciseCount) {
     throw new LibraryImportError(
       'exercises.json and manifest.json disagree on the exercise count.',
@@ -57,7 +68,13 @@ export function parseExercises(text: string, manifest: LibraryManifest): Library
   if (unlisted) {
     throw new LibraryImportError(`Media of "${unlisted.name}" is not listed in manifest.json.`);
   }
-  return exercises;
+  const guideMedia = Object.values(starterGuides).find((g) => g.media && !listed.has(g.media));
+  if (guideMedia) {
+    throw new LibraryImportError(
+      `Starter media ${guideMedia.media} is not listed in manifest.json.`,
+    );
+  }
+  return { exercises, starterGuides };
 }
 
 export interface StoredExerciseRef {

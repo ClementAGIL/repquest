@@ -1,6 +1,7 @@
 import {
   LibraryImportError,
   parseExercises,
+  parseLibraryFile,
   parseManifest,
   planCatalogUpdate,
 } from './import-plan';
@@ -21,6 +22,28 @@ const ex = (id: string, media: string | null = null): LibraryExercise =>
   define({ id, name: id, category: 'upper', requires: [['bodyweight']], cue: '', media });
 
 const file = (exercises: LibraryExercise[]) => JSON.stringify({ formatVersion: 1, exercises });
+
+describe('parseLibraryFile', () => {
+  const withGuides = (starterGuides: object) =>
+    JSON.stringify({ formatVersion: 1, exercises: [ex('ed-0001'), ex('ed-0002')], starterGuides });
+
+  it('reads the guides of starter exercises (none in older libraries)', () => {
+    const guide = { media: 'media/ed-0001.gif', instructions: ['Lie down.', 'Press.'] };
+    expect(parseLibraryFile(withGuides({ 'push-up': guide }), manifest).starterGuides).toEqual({
+      'push-up': guide,
+    });
+    expect(parseLibraryFile(file([ex('a'), ex('b')]), manifest).starterGuides).toEqual({});
+  });
+
+  it('refuses guide media missing from the manifest and bad keys', () => {
+    expect(() =>
+      parseLibraryFile(withGuides({ x: { media: 'media/nope.gif', instructions: [] } }), manifest),
+    ).toThrow('not listed');
+    expect(() =>
+      parseLibraryFile(withGuides({ '../x': { media: null, instructions: [] } }), manifest),
+    ).toThrow(LibraryImportError);
+  });
+});
 
 describe('parseManifest', () => {
   it('reads a valid manifest', () => {

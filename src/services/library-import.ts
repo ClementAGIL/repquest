@@ -13,7 +13,7 @@ import {
   LibraryImportError,
   MAX_EXERCISES_FILE_BYTES,
   MAX_MANIFEST_FILE_BYTES,
-  parseExercises,
+  parseLibraryFile,
   parseManifest,
   planCatalogUpdate,
 } from '@/catalog/import-plan';
@@ -111,7 +111,7 @@ export async function importLibrary(
   const manifest = parseManifest(
     await readJsonFile(source, 'manifest.json', MAX_MANIFEST_FILE_BYTES),
   );
-  const exercises = parseExercises(
+  const { exercises, starterGuides } = parseLibraryFile(
     await readJsonFile(source, 'exercises.json', MAX_EXERCISES_FILE_BYTES),
     manifest,
   );
@@ -134,6 +134,11 @@ export async function importLibrary(
       },
       mediaUriOf,
       now,
+      Object.entries(starterGuides).map(([id, g]) => ({
+        id,
+        mediaUri: mediaUriOf(g.media),
+        instructions: g.instructions,
+      })),
     );
   } catch (error) {
     if (staging.exists) staging.delete();
