@@ -14,7 +14,8 @@ export type StoreKey =
   | 'day_program'
   | 'cardio_state'
   | 'xp_total'
-  | 'active_workout';
+  | 'active_workout'
+  | 'reminders_plan';
 
 type Executor = Pick<Database, 'select' | 'insert' | 'delete'>;
 
