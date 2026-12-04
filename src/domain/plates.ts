@@ -121,9 +121,3 @@ export function nextLoadDown(
   );
   return lighter[lighter.length - 1] ?? null;
 }
-
-/** Human label of the plates per side, e.g. "10 + 2 kg per side". */
-export function describePlates(plan: LoadPlan): string {
-  if (plan.perSide.length === 0) return 'no plates';
-  return `${plan.perSide.join(' + ')} kg per side`;
-}

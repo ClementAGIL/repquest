@@ -5,7 +5,12 @@ import { AppText } from '@/components/app-text';
 import type { PlannedItem } from '@/domain/program';
 import type { TodayData } from '@/hooks/use-today';
 import { spacing } from '@/theme';
-import { BLOCK_LABELS, cardioText, loadText, prescriptionText } from '@/utils/program-labels';
+import {
+  BLOCK_LABELS,
+  cardioText,
+  plannedLoadText,
+  prescriptionText,
+} from '@/utils/program-labels';
 
 /** Today's items grouped by 5-minute block, with format, load and plates. */
 export function ProgramList({ today }: { today: TodayData }) {
@@ -35,12 +40,9 @@ function ItemRow({ item, today }: { item: PlannedItem; today: TodayData }) {
     case 'exercise': {
       const def = today.defs.get(item.exerciseId);
       const p = item.prescription;
-      const load =
-        p.loadKg !== null && def?.implement
-          ? loadText(p.loadKg, def.implement, today.emptyKgOf(def.implement), today.inventory)
-          : p.isCalibration
-            ? 'Test set: pick a load you can lift 6 to 12 times'
-            : null;
+      const load = def?.implement
+        ? plannedLoadText(p, def.implement, today.emptyKgOf(def.implement), today.inventory)
+        : null;
       return (
         <Row title={nameOf(item.exerciseId)} lines={[prescriptionText(p, !!def?.perSide), load]} />
       );

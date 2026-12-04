@@ -1,11 +1,4 @@
-import {
-  achievableLoads,
-  describePlates,
-  nextLoadDown,
-  nextLoadUp,
-  planLoad,
-  type PlateInventory,
-} from './plates';
+import { achievableLoads, nextLoadDown, nextLoadUp, planLoad, type PlateInventory } from './plates';
 
 /** The user's inventory from the spec: 102 kg of plates. */
 const INVENTORY: PlateInventory = [
@@ -68,10 +61,5 @@ describe('plates', () => {
   it('gives the previous achievable step down', () => {
     expect(nextLoadDown('barbell', 12, 36, INVENTORY)?.totalKg).toBe(34);
     expect(nextLoadDown('barbell', 12, 12, INVENTORY)).toBeNull();
-  });
-
-  it('describes the plates per side', () => {
-    expect(describePlates({ totalKg: 36, perSide: [10, 2] })).toBe('10 + 2 kg per side');
-    expect(describePlates({ totalKg: 12, perSide: [] })).toBe('no plates');
   });
 });

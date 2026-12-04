@@ -1,6 +1,12 @@
 import type { Prescription } from '@/domain/prescription';
 
-import { cardioText, loadText, prescriptionText } from './program-labels';
+import {
+  cardioText,
+  loadText,
+  plannedLoadText,
+  platesText,
+  prescriptionText,
+} from './program-labels';
 
 const p = (patch: Partial<Prescription> = {}): Prescription => ({
   sets: 3,
@@ -33,7 +39,27 @@ describe('program labels', () => {
       { kg: 2, count: 4 },
       { kg: 1, count: 4 },
     ];
-    expect(loadText(8, 'dumbbell_pair', 2, plates)).toBe('8 kg each · 2 + 1 kg per side');
-    expect(loadText(12, 'barbell', 12, plates)).toBe('12 kg · empty');
+    expect(loadText(8, 'dumbbell_pair', 2, plates)).toBe(
+      '8 kg per dumbbell · each end: 2 kg + 1 kg',
+    );
+    expect(loadText(10, 'dumbbell_pair', 2, [{ kg: 2, count: 8 }])).toBe(
+      '10 kg per dumbbell · each end: 2 × 2 kg',
+    );
+    expect(loadText(16, 'barbell', 12, plates)).toBe('16 kg in total · each side of the bar: 2 kg');
+    expect(loadText(12, 'barbell', 12, plates)).toBe('12 kg · empty bar');
+    expect(platesText([5, 1.25, 1.25])).toBe('5 kg + 2 × 1.25 kg');
+  });
+});
+
+describe('plannedLoadText', () => {
+  const plates = [{ kg: 2, count: 8 }];
+  it('gives the planned load, or a load to start a test set from', () => {
+    expect(plannedLoadText({ loadKg: 10, isCalibration: false }, 'dumbbell_pair', 2, plates)).toBe(
+      '10 kg per dumbbell · each end: 2 × 2 kg',
+    );
+    expect(plannedLoadText({ loadKg: null, isCalibration: true }, 'dumbbell_pair', 2, plates)).toBe(
+      'Test set, start around 10 kg per dumbbell · each end: 2 × 2 kg',
+    );
+    expect(plannedLoadText({ loadKg: null, isCalibration: false }, null, 0, plates)).toBeNull();
   });
 });

@@ -13,6 +13,11 @@ export const EPLEY_MAX_REPS = 12;
 export const RECALIBRATION_MARGIN = 4;
 /** Calibration is offered again after this many days without doing the exercise. */
 export const RECALIBRATE_AFTER_DAYS = 21;
+/** First test load offered when nothing is known (one bar or one dumbbell). */
+export const DEFAULT_TEST_KG = 10;
+
+/** Test load to start from: the default, never below the empty bar or handle. */
+export const suggestedTestKg = (emptyKg: number) => Math.max(DEFAULT_TEST_KG, emptyKg);
 
 export function estimateOneRepMax(loadKg: number, reps: number, repsInReserve = 0): number {
   if (loadKg <= 0 || reps <= 0) return 0;

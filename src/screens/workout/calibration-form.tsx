@@ -6,6 +6,7 @@ import { Card } from '@/components/card';
 import { ChipGroup } from '@/components/chip-group';
 import { SectionHeader } from '@/components/section-header';
 import { Stepper } from '@/components/stepper';
+import { suggestedTestKg } from '@/domain/calibration';
 import type { WorkoutEvent, WorkoutState } from '@/domain/workout-machine';
 import { spacing } from '@/theme';
 
@@ -15,9 +16,6 @@ const RIR = [
   { value: '2', label: '2' },
   { value: '3', label: '3+' },
 ] as const;
-
-/** First load offered when nothing is known (never below the empty bar). */
-const DEFAULT_TEST_KG = 10;
 
 type Props = {
   state: WorkoutState;
@@ -33,7 +31,7 @@ type Props = {
 export function CalibrationForm({ state, index, emptyKg, send }: Props) {
   const step = state.steps[index]!;
   const record = state.records[index]!;
-  const [kg, setKg] = useState(record.doneKg ?? Math.max(DEFAULT_TEST_KG, emptyKg));
+  const [kg, setKg] = useState(record.doneKg ?? suggestedTestKg(emptyKg));
   const [reps, setReps] = useState(record.doneReps ?? 8);
   const [rir, setRir] = useState(record.repsInReserve ?? 2);
 
@@ -70,7 +68,7 @@ export function CalibrationForm({ state, index, emptyKg, send }: Props) {
     <Card style={styles.card}>
       <SectionHeader
         title="How did the test set go?"
-        hint="Total weight lifted (bar or one dumbbell)."
+        hint="Enter the weight you used (the whole bar, or one dumbbell) and your reps: the next sets get their load from it."
       />
       <Stepper
         label="Load"
