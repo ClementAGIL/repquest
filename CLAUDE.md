@@ -49,7 +49,8 @@ The decisions below **override the spec** where they differ.
 2. Domain (pure logic + Jest tests): plates, calibration, program in blocks, progression, cardio,
    streak, XP, reminder computation, workout state machine, splash frame function + golden test.
    Then the library schema (Zod), starter library, the in-app import and the local builder. ✅
-3. Onboarding + exercise library screens (editable cards: text, image, video).
+3. Onboarding + exercise library screens (editable cards: text, image, video). Code done, to test on
+   the phone once the Android build works.
 4. Guided workout + Today screen + animated splash.
 5. Notifications (weekly base, 14-day personalised layer, absence nudges, commitment, nudges).
 6. Progress + Settings (heatmap, stats, history, measurements, XP/badges, JSON export/import).
@@ -117,6 +118,14 @@ src/theme.ts      design tokens: colors, spacing, radius, typography
 - `progression.ts` / `cardio.ts` / `calibration.ts` update an exercise after a session;
   `plates.ts` turns loads into plates per side.
 - `reminder-plan.ts` + `reminder-messages.ts` produce the notifications to schedule.
+- `exercise-selection.ts` (the user's list: chains are one choice, 2 per category),
+  `exercise-filter.ts` (Exercises tab), `custom-exercise.ts`, `time-list.ts`, `starting-levels.ts`.
+- Onboarding: `src/app/onboarding/*` → `src/screens/onboarding/*`; the root stack guards the tabs with
+  `Stack.Protected` on `useAppStore().onboarded` (loaded once at startup by `use-database.ts`).
+- Editors shared by onboarding and Settings live in `src/components` (`equipment-checklist`,
+  `weights-editor`, `reminder-schedule-editor`). They read the DB once on mount and write through;
+  free-text values use `CommitField` (commits whenever the text parses).
+- User media: `src/services/exercise-media.ts` copies picked files to `documentDirectory/user-media/`.
 - `src/catalog`: `library-schema.ts` (format shared with `tools/catalog-builder`), `starter/`
   (our 53 exercises), `import-plan.ts` (pure), `src/db/catalog-repository.ts` (transaction),
   `src/services/library-import.ts` (folder picker + media copy).
