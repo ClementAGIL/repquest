@@ -33,13 +33,22 @@ The decisions below **override the spec** where they differ.
   **Settings › Exercise library › Import** (Android folder picker). Never add code that downloads
   third-party media from inside the app, and never commit generated library data.
 - Health Connect (write-only sessions) is delivery step 7.
+- **Reminders use one-shot dated notifications, not weekly repeating triggers** (a weekly trigger
+  cannot skip a validated day). `src/domain/reminder-plan.ts` plans a 42-day rolling window
+  (15 days personalised: texts with numbers, follow-ups, prep, evening commitment); the service
+  cancels and reschedules everything on each open, foreground, workout end and schedule change.
+- Cardio: once 20 min of endurance are held, cardio days alternate intervals / endurance.
+- XP: 10 per effective minute + 50 per validated full day + 5 × streak (capped at 30 days);
+  level L at 75·(L−1)·L XP.
+- Android build needs Windows long paths enabled + CMake ≥ 3.31 (ninja with long-path support):
+  react-native-gesture-handler (required by expo-router) has object paths > 260 characters.
 
 ## Delivery plan
 
 1. Foundation: Expo project, expo-router (tabs + modal), SQLite + Drizzle, Zustand, Jest, theme. ✅
 2. Domain (pure logic + Jest tests): plates, calibration, program in blocks, progression, cardio,
    streak, XP, reminder computation, workout state machine, splash frame function + golden test.
-   Then the library schema (Zod) and the in-app import.
+   Then the library schema (Zod), starter library, the in-app import and the local builder. ✅
 3. Onboarding + exercise library screens (editable cards: text, image, video).
 4. Guided workout + Today screen + animated splash.
 5. Notifications (weekly base, 14-day personalised layer, absence nudges, commitment, nudges).
@@ -100,9 +109,22 @@ src/theme.ts      design tokens: colors, spacing, radius, typography
 - Accessibility: touch targets ≥ 48 dp, `accessibilityRole`/labels on custom controls, honour
   reduced motion.
 
+## Domain map
+
+- `program.ts` builds today's `DayProgram`; `workout-plan.ts` flattens it into `WorkoutStep`s;
+  `workout-machine.ts` (+ `workout-state.ts`, `workout-transitions.ts`, `workout-time.ts`) is the
+  reducer the workout screen drives with `TICK(now)`.
+- `progression.ts` / `cardio.ts` / `calibration.ts` update an exercise after a session;
+  `plates.ts` turns loads into plates per side.
+- `reminder-plan.ts` + `reminder-messages.ts` produce the notifications to schedule.
+- `src/catalog`: `library-schema.ts` (format shared with `tools/catalog-builder`), `starter/`
+  (our 53 exercises), `import-plan.ts` (pure), `src/db/catalog-repository.ts` (transaction),
+  `src/services/library-import.ts` (folder picker + media copy).
+
 ## Workflow
 
 - Commit **per feature or whenever the subject changes**, small and focused.
+- A local `.git/hooks/pre-commit` runs `npm run check` and blocks failing commits.
 - Before each commit: `npm run check` passes, then review the diff for quality (reuse, file size,
   hooks/utils extraction), security and performance. Fix before committing.
 - Never commit `docs/`, `tools/` or generated library folders.
