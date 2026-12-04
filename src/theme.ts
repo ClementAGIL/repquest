@@ -20,6 +20,19 @@ export const colors = {
   scrim: 'rgba(22, 24, 29, 0.85)',
 } as const;
 
+/**
+ * Charts on the card surface. The calendar is an ordinal one-hue ramp (joker < minimum < full),
+ * checked with the dataviz validator against `colors.surface` (monotone, light end ≥ 2:1).
+ */
+export const chartColors = {
+  full: '#FF7A40',
+  minimum: '#C25A28',
+  joker: '#84503A',
+  missed: colors.surfaceRaised,
+  series: '#FF7A40',
+  grid: colors.border,
+} as const;
+
 export const spacing = {
   xxs: 2,
   xs: 4,

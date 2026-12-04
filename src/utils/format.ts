@@ -45,3 +45,11 @@ export const weekdayName = (weekday: number) => WEEKDAY_NAMES[weekday] ?? '';
 
 /** Weekdays in display order, Monday first. */
 export const WEEKDAYS_MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0] as const;
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "2026-12-04" → "4 Dec" (no locale lookup: same output everywhere). */
+export function shortDate(iso: string): string {
+  const [, month, day] = iso.split('-');
+  return `${Number(day)} ${MONTHS[Number(month) - 1] ?? ''}`;
+}

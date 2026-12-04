@@ -1,4 +1,11 @@
-import { formatDuration, formatKg, formatNumber, parseDecimal, parseNumberList } from './format';
+import {
+  formatDuration,
+  formatKg,
+  formatNumber,
+  parseDecimal,
+  parseNumberList,
+  shortDate,
+} from './format';
 
 describe('format', () => {
   it('formats kilograms without trailing zeros', () => {
@@ -31,5 +38,12 @@ describe('parseNumberList', () => {
     expect(parseNumberList(' ')).toBeNull();
     expect(parseNumberList('4, 0')).toBeNull();
     expect(parseNumberList('4, six')).toBeNull();
+  });
+});
+
+describe('shortDate', () => {
+  it('shows the day and the month', () => {
+    expect(shortDate('2026-12-04')).toBe('4 Dec');
+    expect(shortDate('2027-01-31')).toBe('31 Jan');
   });
 });
