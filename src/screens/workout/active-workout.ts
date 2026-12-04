@@ -8,6 +8,7 @@ import { toIsoDate } from '@/domain/dates';
 import type { DayProgram } from '@/domain/program';
 import type { IsoDate } from '@/domain/types';
 import { initWorkout, type WorkoutState } from '@/domain/workout-machine';
+import { rescheduleReminders } from '@/services/notifications';
 import { toWorkoutSteps } from '@/domain/workout-plan';
 
 export interface ActiveWorkout {
@@ -25,6 +26,8 @@ export const clearActive = () => deleteValue(db, 'active_workout');
 export function finishActive(active: ActiveWorkout, now: number): SessionSummary {
   const summary = saveSession(db, { ...active, workout: active.state, now });
   clearActive();
+  // A validated day drops today's remaining reminders; the texts use the new numbers.
+  void rescheduleReminders();
   return summary;
 }
 

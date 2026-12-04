@@ -7,6 +7,7 @@ import { StartupError } from '@/screens/startup-error';
 import { AnimatedSplash } from '@/splash/animated-splash';
 import { useAppFonts } from '@/hooks/use-app-fonts';
 import { useDatabase } from '@/hooks/use-database';
+import { useNotifications } from '@/hooks/use-notifications';
 import { useAppStore } from '@/store/app-store';
 import { colors, fontFamily } from '@/theme';
 
@@ -65,6 +66,7 @@ function StartupSplash() {
 /** Mounted once the database is ready: the onboarding flag is loaded by then. */
 function RootNavigator() {
   const onboarded = useAppStore((s) => s.onboarded) === true;
+  useNotifications(onboarded);
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={onboarded}>
@@ -78,6 +80,10 @@ function RootNavigator() {
           options={{ ...pageHeader, title: 'Weights and plates' }}
         />
         <Stack.Screen name="settings/reminders" options={{ ...pageHeader, title: 'Reminders' }} />
+        <Stack.Screen
+          name="settings/reminder-health"
+          options={{ ...pageHeader, title: 'Reminder health' }}
+        />
         <Stack.Screen
           name="settings/library"
           options={{ ...pageHeader, title: 'Exercise library' }}

@@ -17,6 +17,7 @@ import { Overview } from './overview';
 import { ReplaceSheet } from './replace-sheet';
 import { StepView } from './step-view';
 import { SummaryView } from './summary-view';
+import { useRestEndAlert } from './use-rest-end-alert';
 import { useWorkout } from './use-workout';
 import { useWorkoutContext } from './use-workout-context';
 
@@ -30,6 +31,8 @@ export function WorkoutScreen() {
     params.quick === '1' ? 'minimum' : (MODES.find((m) => m === params.mode) ?? 'full');
   const { active, state, now, summary, send } = useWorkout(mode);
   const ctx = useWorkoutContext();
+  const current = state?.steps[state.cursor];
+  useRestEndAlert(summary ? null : state, current ? ctx.nameOf(current.exerciseId) : null);
   const playSplash = useAppStore((s) => s.playSplash);
   const [showOverview, setShowOverview] = useState(false);
   const [replacing, setReplacing] = useState(false);
