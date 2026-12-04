@@ -1,5 +1,5 @@
 /** Figures shown on Today (streak, level, today's minutes). */
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq, isNotNull } from 'drizzle-orm';
 
 import { computeStreak, type StreakState } from '@/domain/streak';
 import type { IsoDate } from '@/domain/types';
@@ -7,7 +7,8 @@ import { levelFromXp, type LevelProgress } from '@/domain/xp';
 
 import type { Database } from './client';
 import { getValue } from './key-value';
-import { session } from './schema';
+import { exerciseViews } from './program-repository';
+import { exerciseState, session, sessionExercise, setLog } from './schema';
 
 /** Days with a validated session (full, bonus or completed minimum version). */
 export function activeDays(db: Database): Set<IsoDate> {
@@ -51,4 +52,42 @@ export function todayStats(db: Database, today: IsoDate): TodayStats {
     totalXp: xp,
     todaySeconds: sessions.reduce((sum, s) => sum + s.effectiveSeconds, 0),
   };
+}
+
+/** Per exercise: its first working load (calibration sets excluded) and the current one. */
+export function loadProgress(
+  db: Database,
+): { exerciseId: string; name: string; firstKg: number | null; workingKg: number | null }[] {
+  const rows = db
+    .select({ exerciseId: sessionExercise.exerciseId, kg: setLog.doneKg })
+    .from(setLog)
+    .innerJoin(sessionExercise, eq(sessionExercise.id, setLog.sessionExerciseId))
+    .innerJoin(session, eq(session.id, sessionExercise.sessionId))
+    .where(
+      and(
+        eq(setLog.done, true),
+        isNotNull(setLog.doneKg),
+        eq(sessionExercise.isCalibration, false),
+      ),
+    )
+    .orderBy(asc(session.startedAt))
+    .all();
+  const first = new Map<string, number>();
+  for (const r of rows) {
+    if (r.kg !== null && !first.has(r.exerciseId)) first.set(r.exerciseId, r.kg);
+  }
+  const defs = exerciseViews(db);
+  const working = new Map(
+    db
+      .select()
+      .from(exerciseState)
+      .all()
+      .map((st) => [st.exerciseId, st.workingKg]),
+  );
+  return [...first].map(([exerciseId, kg]) => ({
+    exerciseId,
+    name: defs.get(exerciseId)?.name ?? exerciseId,
+    firstKg: kg,
+    workingKg: working.get(exerciseId) ?? null,
+  }));
 }

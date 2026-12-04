@@ -1,5 +1,5 @@
 /** Gathers everything the reminder plan needs from the database (R8). */
-import { and, asc, count, eq, isNotNull, max } from 'drizzle-orm';
+import { count, max } from 'drizzle-orm';
 
 import { weekdayOf } from '@/domain/dates';
 import { loadGains } from '@/domain/notification-actions';
@@ -13,9 +13,9 @@ import { overridesFrom } from './day-override-repository';
 import { emptyKgLookup, platesQuery } from './equipment-repository';
 import { exerciseViews, getDayProgram } from './program-repository';
 import { reminderProfilesQuery, weekScheduleQuery } from './reminder-repository';
-import { exerciseState, session, sessionExercise, setLog } from './schema';
+import { session } from './schema';
 import { getSettings } from './settings-repository';
-import { activeDays } from './stats-repository';
+import { activeDays, loadProgress } from './stats-repository';
 
 /** Reminder times and usual session time of each weekday. */
 export function weekSchedules(db: Database): Record<Weekday, DaySchedule> {
@@ -38,40 +38,7 @@ export function usualSessionTime(db: Database, date: IsoDate): TimeOfDay {
   return day.sessionTime ?? day.times[0] ?? '18:00';
 }
 
-function gains(db: Database): string[] {
-  const rows = db
-    .select({ exerciseId: sessionExercise.exerciseId, kg: setLog.doneKg })
-    .from(setLog)
-    .innerJoin(sessionExercise, eq(sessionExercise.id, setLog.sessionExerciseId))
-    .innerJoin(session, eq(session.id, sessionExercise.sessionId))
-    .where(
-      and(
-        eq(setLog.done, true),
-        isNotNull(setLog.doneKg),
-        eq(sessionExercise.isCalibration, false),
-      ),
-    )
-    .orderBy(asc(session.startedAt))
-    .all();
-  const first = new Map<string, number>();
-  for (const r of rows)
-    if (r.kg !== null && !first.has(r.exerciseId)) first.set(r.exerciseId, r.kg);
-  const defs = exerciseViews(db);
-  const working = new Map(
-    db
-      .select()
-      .from(exerciseState)
-      .all()
-      .map((s) => [s.exerciseId, s.workingKg]),
-  );
-  return loadGains(
-    [...first].map(([id, kg]) => ({
-      name: defs.get(id)?.name ?? id,
-      firstKg: kg,
-      workingKg: working.get(id) ?? null,
-    })),
-  );
-}
+const gains = (db: Database) => loadGains(loadProgress(db));
 
 /** "Bench press: 32 kg · 10 kg per side" for the first loaded exercise of today's session. */
 function prepText(db: Database, today: IsoDate): string | null {
