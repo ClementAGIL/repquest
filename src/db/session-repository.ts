@@ -33,8 +33,12 @@ export interface SessionSummary {
   xp: number;
   streak: number;
   bestStreak: number;
+  /** First validated day, new streak record or a 7 / 30 / 100-day milestone: full splash. */
+  reward: boolean;
   messages: string[];
 }
+
+const STREAK_MILESTONES = [7, 30, 100];
 
 const CARDIO_MACHINES: readonly CardioMachine[] = [
   'exercise_bike',
@@ -69,6 +73,12 @@ export function saveSession(
   const firstValidation = validated && !before.has(date);
   const days = validated ? new Set([...before, date]) : before;
   const streak = computeStreak(days, date);
+  const previousBest = computeStreak(before, date).best;
+  const reward =
+    firstValidation &&
+    (before.size === 0 ||
+      streak.current > previousBest ||
+      STREAK_MILESTONES.includes(streak.current));
   const xp = sessionXp({
     effectiveSeconds: seconds,
     validatedFullDay: firstValidation && mode === 'full',
@@ -105,6 +115,7 @@ export function saveSession(
     xp,
     streak: streak.current,
     bestStreak: streak.best,
+    reward,
     messages,
   };
 }
