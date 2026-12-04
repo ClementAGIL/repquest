@@ -7,6 +7,16 @@ import type { BuiltInEquipmentId, Implement } from './types';
 
 export type EquipmentGroup = 'basics' | 'bench' | 'loadable' | 'fixed' | 'accessories' | 'cardio';
 
+export const EQUIPMENT_GROUP_LABELS: Record<EquipmentGroup | 'custom', string> = {
+  basics: 'Basics',
+  bench: 'Benches',
+  loadable: 'Loadable (plates)',
+  fixed: 'Fixed weights',
+  accessories: 'Accessories',
+  cardio: 'Cardio machines',
+  custom: 'My equipment',
+};
+
 export interface EquipmentInfo {
   id: BuiltInEquipmentId;
   name: string;

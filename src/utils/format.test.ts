@@ -1,4 +1,4 @@
-import { formatDuration, formatKg, formatNumber, parseDecimal } from './format';
+import { formatDuration, formatKg, formatNumber, parseDecimal, parseNumberList } from './format';
 
 describe('format', () => {
   it('formats kilograms without trailing zeros', () => {
@@ -19,5 +19,17 @@ describe('format', () => {
     expect(parseDecimal(' 8 ')).toBe(8);
     expect(parseDecimal('')).toBeNull();
     expect(parseDecimal('abc')).toBeNull();
+  });
+});
+
+describe('parseNumberList', () => {
+  it('splits on commas, semicolons and spaces', () => {
+    expect(parseNumberList('4, 6 8;12.5')).toEqual([4, 6, 8, 12.5]);
+  });
+
+  it('rejects empty lists, zero and text', () => {
+    expect(parseNumberList(' ')).toBeNull();
+    expect(parseNumberList('4, 0')).toBeNull();
+    expect(parseNumberList('4, six')).toBeNull();
   });
 });

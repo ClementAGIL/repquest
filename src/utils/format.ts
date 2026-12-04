@@ -18,3 +18,30 @@ export function parseDecimal(text: string): number | null {
   const value = Number(text.trim().replace(',', '.'));
   return text.trim() !== '' && Number.isFinite(value) ? value : null;
 }
+
+/**
+ * A list of positive numbers: "4, 6 8; 12.5" → [4, 6, 8, 12.5]. Commas separate values here, so
+ * decimals use a dot. Null when empty or when a part is not a positive number.
+ */
+export function parseNumberList(text: string): number[] | null {
+  const parts = text.split(/[\s,;]+/).filter(Boolean);
+  if (parts.length === 0) return null;
+  const values = parts.map(parseDecimal);
+  return values.every((v): v is number => v !== null && v > 0) ? values : null;
+}
+
+const WEEKDAY_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
+/** 0 = Sunday … 6 = Saturday. */
+export const weekdayName = (weekday: number) => WEEKDAY_NAMES[weekday] ?? '';
+
+/** Weekdays in display order, Monday first. */
+export const WEEKDAYS_MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0] as const;

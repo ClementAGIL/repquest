@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { StartupError } from '@/screens/startup-error';
 import { useAppFonts } from '@/hooks/use-app-fonts';
 import { useDatabase } from '@/hooks/use-database';
+import { useAppStore } from '@/store/app-store';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -37,10 +38,23 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navigationTheme}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false }}>
+      <RootNavigator />
+    </ThemeProvider>
+  );
+}
+
+/** Mounted once the database is ready: the onboarding flag is loaded by then. */
+function RootNavigator() {
+  const onboarded = useAppStore((s) => s.onboarded) === true;
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={onboarded}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="workout" options={{ presentation: 'fullScreenModal' }} />
-      </Stack>
-    </ThemeProvider>
+      </Stack.Protected>
+      <Stack.Protected guard={!onboarded}>
+        <Stack.Screen name="onboarding" />
+      </Stack.Protected>
+    </Stack>
   );
 }

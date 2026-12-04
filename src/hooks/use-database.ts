@@ -2,7 +2,11 @@ import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 
 import { seedStarterLibrary } from '@/db/catalog-repository';
 import { db } from '@/db/client';
+import { ensureEquipmentDefaults } from '@/db/equipment-repository';
 import migrations from '@/db/migrations/migrations';
+import { ensureReminderDefaults } from '@/db/reminder-repository';
+import { isOnboardingCompleted } from '@/db/settings-repository';
+import { useAppStore } from '@/store/app-store';
 
 export interface DatabaseStatus {
   ready: boolean;
@@ -12,11 +16,17 @@ export interface DatabaseStatus {
 const NOT_READY: DatabaseStatus = { ready: false, error: null };
 let seedResult: DatabaseStatus | null = null;
 
-/** Seeds the starter library once per app process (idempotent: skipped when up to date). */
+/**
+ * Seeds defaults once per app process (each step is idempotent) and loads the onboarding flag.
+ * Runs before any screen subscribing to the app store is mounted.
+ */
 function seedOnce(): DatabaseStatus {
   if (seedResult) return seedResult;
   try {
     seedStarterLibrary(db);
+    ensureEquipmentDefaults(db);
+    ensureReminderDefaults(db);
+    useAppStore.setState({ onboarded: isOnboardingCompleted(db) });
     seedResult = { ready: true, error: null };
   } catch (e) {
     seedResult = { ready: false, error: e instanceof Error ? e : new Error(String(e)) };
@@ -24,7 +34,7 @@ function seedOnce(): DatabaseStatus {
   return seedResult;
 }
 
-/** Applies pending migrations, then seeds the starter library. */
+/** Applies pending migrations, then seeds the defaults. */
 export function useDatabase(): DatabaseStatus {
   const migration = useMigrations(db, migrations);
   if (migration.error) return { ready: false, error: migration.error };

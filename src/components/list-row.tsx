@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { colors, minTouchTarget, spacing } from '@/theme';
+import { minTouchTarget, spacing } from '@/theme';
 
 type Props = {
   title: string;
