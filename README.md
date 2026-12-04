@@ -18,7 +18,8 @@ loads, reps and cardio progress automatically. Built with Expo and React Native.
 - **Anti-procrastination reminders**: per-weekday schedules, follow-up nudge, "Just 1 set" action,
   evening commitment for tomorrow, equipment prep, absence nudges, Sunday weekly review.
 - **Progress**: 12-week calendar, stats, records, measurements, XP, levels and badges.
-- Exercise library you pick from and can edit (text, image, video), JSON export / import.
+- Exercise library you pick from and can edit (text, image, video).
+- **Settings**: workout options, reminders, equipment, weights, JSON backup / restore and reset.
 
 ## Status
 
@@ -30,7 +31,7 @@ next one (see [CHANGELOG.md](CHANGELOG.md)):
 3. Onboarding and exercise library screens ✅
 4. Guided workout, Today screen, animated splash ✅
 5. Notifications ✅
-6. Progress and Settings (history, measurements, badges, JSON export / import)
+6. Progress and Settings (history, measurements, badges, JSON export / import) ✅
 7. Health Connect (write-only)
 
 ## Requirements
@@ -104,6 +105,8 @@ Fonts: [Barlow and Barlow Condensed](https://fonts.google.com/specimen/Barlow) (
 
 ## Data and privacy
 
-All data stays on the phone (SQLite). No account, no server, no analytics. The workout sounds
+All data stays on the phone (SQLite). No account, no server, no analytics. A backup is a JSON
+file you save where you choose (_Settings › Backup and reset_); restoring one validates every
+row before replacing anything. The workout sounds
 are synthesised by a script in this repository. Optional Health Connect
 sync writes workout sessions only, never body weight.

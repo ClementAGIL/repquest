@@ -56,7 +56,7 @@ The decisions below **override the spec** where they differ.
    in the background moves to step 5.
 5. Notifications (one-shot rolling plan, personalised texts, follow-ups, commitment, Reminder health). ✅
    Action buttons still to confirm on the phone.
-6. Progress + Settings (heatmap, stats, history, measurements, XP/badges, JSON export/import).
+6. Progress + Settings (heatmap, stats, history, measurements, XP/badges, JSON export/import). ✅
 7. Health Connect (write-only).
 
 Each step must be testable on the phone before starting the next one.
@@ -136,6 +136,11 @@ src/theme.ts      design tokens: colors, spacing, radius, typography
 - Editors shared by onboarding and Settings live in `src/components` (`equipment-checklist`,
   `weights-editor`, `reminder-schedule-editor`). They read the DB once on mount and write through;
   free-text values use `CommitField` (commits whenever the text parses).
+- Progress: `calendar.ts`, `badges.ts`, `exercise-history.ts` (domain); `src/db/progress-repository.ts`,
+  `measurement-repository.ts`; charts in `src/components/bar-chart.tsx` / `line-chart.tsx`.
+- Backup: `src/db/backup-schema.ts` (Zod, format `repquest-backup` v1, user-media paths only),
+  `backup-repository.ts` (export, `clearUserData`, `restoreBackup` in one transaction),
+  `src/services/backup.ts` (pickers, size check, re-seed defaults, reminders).
 - User media: `src/services/exercise-media.ts` copies picked files to `documentDirectory/user-media/`.
 - `src/catalog`: `library-schema.ts` (format shared with `tools/catalog-builder`), `starter/`
   (our 53 exercises), `import-plan.ts` (pure), `src/db/catalog-repository.ts` (transaction),

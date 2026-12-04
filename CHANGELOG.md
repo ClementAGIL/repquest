@@ -5,6 +5,19 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
 
 ## [Unreleased]
 
+### Step 6: progress and settings
+
+- Progress tab: streak, record, level and XP, total minutes and sessions, a 12-week calendar
+  (full day, minimum, joker, missed), minutes per week over 8 weeks, badges, and the history of
+  each trained exercise (load or reps over time, every session).
+- Measurements: body weight, waist and other measures with a chart per measure.
+- Workout settings: daily minimum (5 or 10 min), planned session (10, 15 or 20 min), cardio
+  finisher, rests, how a set ends (tap or tempo beeps), tempo, beep volume, vibrations, follow-up
+  reminder and evening question time. Today's program follows the change if nothing was done yet.
+- Backup and reset: export one JSON file to a folder you pick, restore it (validated, replaced in
+  one transaction, nothing changes on error), or erase your data and start the onboarding again.
+  Photos and videos added to exercises are not inside the backup.
+
 ### Step 5: notifications
 
 - Reminders at the times of each weekday, as one-shot notifications planned 42 days ahead and
