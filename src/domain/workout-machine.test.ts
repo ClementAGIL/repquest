@@ -126,6 +126,14 @@ describe('workout machine: controls', () => {
     expect(s).toMatchObject({ phase: 'rest', endsAt: T0 + 120_000 });
   });
 
+  it('keeps the set timer running from where it was paused', () => {
+    let s = run(working(), { type: 'PAUSE', now: T0 + 23_000 });
+    s = run(s, { type: 'RESUME', now: T0 + 100_000 });
+    expect(s).toMatchObject({ phase: 'work', endsAt: null });
+    // 20 s of work before the pause: the timer shows 0:20 again, not 0:00.
+    expect(T0 + 100_000 - s.phaseStartedAt).toBe(20_000);
+  });
+
   it('adds 15 s of rest or skips it', () => {
     const resting = run(working(), { type: 'SET_DONE', now: T0 + 13_000 });
     expect(run(resting, { type: 'ADD_REST', now: T0 + 14_000 }).endsAt).toBe(T0 + 58_000);

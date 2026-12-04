@@ -35,7 +35,11 @@ export interface WorkoutState {
   phaseStartedAt: number;
   /** End of the current countdown / timed work / rest / transition; null otherwise. */
   endsAt: number | null;
-  paused: { phase: Phase; remainingMs: number | null } | null;
+  /**
+   * What a pause froze: the phase, its remaining time and how long it had run (the set timer and
+   * the tempo beeps continue from there). `elapsedMs` is missing in workouts saved before it.
+   */
+  paused: { phase: Phase; remainingMs: number | null; elapsedMs?: number } | null;
   feelings: Record<number, Feeling>;
   skippedItems: number[];
   clock: EffectiveClock;

@@ -95,14 +95,17 @@ export function workoutReducer(s: WorkoutState, e: WorkoutEvent): WorkoutState {
         paused: {
           phase: s.phase,
           remainingMs: s.endsAt === null ? null : Math.max(0, s.endsAt - e.now),
+          elapsedMs: Math.max(0, e.now - s.phaseStartedAt),
         },
       };
 
     case 'RESUME': {
       if (s.phase !== 'paused' || !s.paused) return s;
-      const { phase, remainingMs } = s.paused;
+      const { phase, remainingMs, elapsedMs = 0 } = s.paused;
       return {
         ...enter(s, phase, e.now, remainingMs === null ? null : e.now + remainingMs),
+        // The phase goes on where it stopped: the set timer does not restart at 0.
+        phaseStartedAt: e.now - elapsedMs,
         paused: null,
       };
     }
