@@ -20,9 +20,25 @@ loads, reps and cardio progress automatically. Built with Expo and React Native.
 - **Progress**: 12-week calendar, stats, records, measurements, XP, levels and badges.
 - Exercise library you pick from and can edit (text, image, video), JSON export / import.
 
+## Status
+
+Personal project, not released. Built in seven delivery steps, each tested on a phone before the
+next one (see [CHANGELOG.md](CHANGELOG.md)):
+
+1. Foundation ✅
+2. Domain rules and exercise library ✅
+3. Onboarding and exercise library screens ✅
+4. Guided workout, Today screen, animated splash ✅ (replacing an exercise mid-session is still to do)
+5. Notifications
+6. Progress and Settings (history, measurements, badges, JSON export / import)
+7. Health Connect (write-only)
+
 ## Requirements
 
 - Node.js 22+, JDK 17, Android SDK (`ANDROID_HOME` set), an Android phone with USB debugging.
+- Windows: enable long paths, and use CMake 3.31 or newer from the Android SDK. Set
+  `cmake.dir=<sdk>/cmake/<version>` in `android/local.properties` (again after each
+  `npx expo prebuild`, which recreates `android/`).
 
 ## Getting started
 
@@ -38,9 +54,18 @@ Quality gate (typecheck, lint, formatting, tests):
 npm run check
 ```
 
+Other scripts:
+
+```bash
+npm run db:generate              # new Drizzle migration after editing src/db/schema.ts
+node scripts/generate-sounds.mjs # regenerate the workout beeps in assets/sounds/
+```
+
+Debug builds have a **Developer** page in Settings to restart the onboarding and replay the splash.
+
 ## Exercise library
 
-The app ships with a **starter library of about 40 exercises written for RepQuest**, so it works
+The app ships with a **starter library of 53 exercises written for RepQuest**, so it works
 right after install.
 
 A larger library can be **imported** from _Settings › Exercise library › Import_: pick a folder
@@ -79,5 +104,6 @@ Fonts: [Barlow and Barlow Condensed](https://fonts.google.com/specimen/Barlow) (
 
 ## Data and privacy
 
-All data stays on the phone (SQLite). No account, no server, no analytics. Optional Health Connect
+All data stays on the phone (SQLite). No account, no server, no analytics. The workout sounds
+are synthesised by a script in this repository. Optional Health Connect
 sync writes workout sessions only, never body weight.
