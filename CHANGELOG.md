@@ -5,6 +5,21 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
 
 ## [Unreleased]
 
+### Workout improvements (after testing step 6)
+
+- Before a set: the exercise animation or photo, its key cue and the steps on demand; smaller
+  during the set. The main button stays right under the target.
+- Test set explained: why it exists, what to do and a load to start from. Its form shows during
+  the rest that follows it, then goes away.
+- During a rest between sets the screen shows the upcoming set and its load; when the rest ends
+  (3-2-1, go beep) the next set starts by itself. Between exercises the app still waits for Start.
+- Clearer loads: "10 kg per dumbbell · each end: 2 × 2 kg". Today's "Get your gear ready" lists
+  the load of every loaded exercise.
+- Fixed: no beeps when the phone was on silent or vibrate (they now follow the media volume).
+- Fixed: the set timer restarted at 0 after a pause.
+- An imported library can give the starter exercises an animation and steps (43 of 53 with the
+  current builder).
+
 ### Step 6: progress and settings
 
 - Progress tab: streak, record, level and XP, total minutes and sessions, a 12-week calendar

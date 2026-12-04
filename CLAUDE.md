@@ -144,8 +144,9 @@ src/theme.ts      design tokens: colors, spacing, radius, typography
   `backup-repository.ts` (export, `clearUserData`, `restoreBackup` in one transaction),
   `src/services/backup.ts` (pickers, size check, re-seed defaults, reminders).
 - User media: `src/services/exercise-media.ts` copies picked files to `documentDirectory/user-media/`.
-- `src/catalog`: `library-schema.ts` (format shared with `tools/catalog-builder`), `starter/`
-  (our 53 exercises), `import-plan.ts` (pure), `src/db/catalog-repository.ts` (transaction),
+- `src/catalog`: `library-schema.ts` (format shared with `tools/catalog-builder`; optional
+  `starterGuides` give starter exercises an animation and steps on import), `starter/`
+  (our 53 exercises, no media), `import-plan.ts` (pure), `src/db/catalog-repository.ts` (transaction),
   `src/services/library-import.ts` (folder picker + media copy).
 
 ## Workflow
