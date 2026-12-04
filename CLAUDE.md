@@ -42,6 +42,8 @@ The decisions below **override the spec** where they differ.
   level L at 75·(L−1)·L XP.
 - Android build needs Windows long paths enabled + CMake ≥ 3.31 (ninja with long-path support):
   react-native-gesture-handler (required by expo-router) has object paths > 260 characters.
+  This machine uses the SDK's CMake 4.1.2: `android/local.properties` must contain
+  `cmake.dir=<sdk>/cmake/4.1.2` (rewrite it after every `expo prebuild`, which recreates `android/`).
 
 ## Delivery plan
 
