@@ -25,10 +25,11 @@ import { getActiveVariants, getSettings } from './settings-repository';
 
 /** Every exercise (with the user's edits), by id. */
 export function exerciseViews(db: Database): Map<string, ExerciseView> {
+  const defaultEndMode = getSettings(db).defaultEndMode;
   return new Map(
     exerciseListQuery(db)
       .all()
-      .map((r) => mergeExercise(r.exercise, r.override))
+      .map((r) => mergeExercise(r.exercise, r.override, defaultEndMode))
       .map((e) => [e.id, e]),
   );
 }

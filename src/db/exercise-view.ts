@@ -1,5 +1,5 @@
 import type { ExerciseDef } from '@/domain/exercise';
-import type { ExerciseSource } from '@/domain/types';
+import type { ExerciseSource, SetEndMode } from '@/domain/types';
 
 import type { exercise, exerciseOverride } from './schema';
 
@@ -23,7 +23,15 @@ export interface ExerciseView extends ExerciseDef {
   beginnerPick: boolean;
 }
 
-export function mergeExercise(e: ExerciseRecord, o: OverrideRecord | null): ExerciseView {
+/**
+ * `defaultEndMode` (Settings) applies to exercises the user did not set and the library did not
+ * mark as tempo.
+ */
+export function mergeExercise(
+  e: ExerciseRecord,
+  o: OverrideRecord | null,
+  defaultEndMode: SetEndMode = 'manual',
+): ExerciseView {
   return {
     id: e.id,
     name: o?.name ?? e.name,
@@ -37,7 +45,7 @@ export function mergeExercise(e: ExerciseRecord, o: OverrideRecord | null): Exer
     perSide: e.perSide,
     implement: e.implement,
     compound: e.compound,
-    endMode: o?.endMode ?? e.endMode,
+    endMode: o?.endMode ?? (e.endMode === 'tempo' ? 'tempo' : defaultEndMode),
     tempoSecPerRep: o?.tempoSecPerRep ?? e.tempoSecPerRep,
     variantChain: e.variantChain,
     variantOrder: e.variantOrder,

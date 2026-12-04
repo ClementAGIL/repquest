@@ -33,6 +33,13 @@ describe('mergeExercise', () => {
     expect(view).toMatchObject({ name: 'Hammer curl', repMin: 10, repMax: 15, selected: false });
   });
 
+  it('uses the default set end mode unless the exercise sets its own', () => {
+    expect(mergeExercise(record, null, 'tempo').endMode).toBe('tempo');
+    expect(mergeExercise(record, { ...override, endMode: 'manual' }, 'tempo').endMode).toBe(
+      'manual',
+    );
+  });
+
   it('applies only the overridden fields', () => {
     const view = mergeExercise(record, override);
     expect(view).toMatchObject({
