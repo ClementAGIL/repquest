@@ -28,7 +28,7 @@ next one (see [CHANGELOG.md](CHANGELOG.md)):
 1. Foundation ✅
 2. Domain rules and exercise library ✅
 3. Onboarding and exercise library screens ✅
-4. Guided workout, Today screen, animated splash ✅ (replacing an exercise mid-session is still to do)
+4. Guided workout, Today screen, animated splash ✅
 5. Notifications
 6. Progress and Settings (history, measurements, badges, JSON export / import)
 7. Health Connect (write-only)

@@ -5,6 +5,16 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
 
 ## [Unreleased]
 
+### Fixed after the step 4 review
+
+- A set ticked by hand stores its planned reps, load and duration (it counted as a failed set).
+- The test-set form records the values it shows, starting at least at the empty bar.
+- A minimum version validates the day only when all of its sets are done.
+- Skip and Card act on the upcoming exercise during the rest between exercises.
+- Starting a workout resumes today's unfinished one only in the same mode.
+- A full session after a minimum version still earns the full-day XP bonus.
+- Session rules (validation, streak, XP, reward) moved to a pure, tested domain module.
+
 ### Step 4: guided workout, Today screen, animated splash
 
 - Guided workout (full-screen modal): phase, exercise, set, target and load, a large
@@ -12,7 +22,8 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
 - Calibration form after a test set (load, reps done, reps in reserve); the load becomes the
   planned load of the next sets.
 - Set overview: tick a set, long-press to edit reps, load or duration.
-- Controls: pause, skip the exercise, open its card, finish now (with confirmation).
+- Controls: pause, skip or replace the exercise, open its card, finish now (with confirmation).
+- Replace an exercise mid-session with another one of the same category for the sets left.
 - 1–5 feeling per exercise and an end-of-session summary (effective time, XP, streak, messages).
 - The workout in progress is saved on every change and resumed the same day; the screen stays awake.
 - Our own synthesised beeps (countdown, go, reps, rest warning, start nudge, victory) that duck

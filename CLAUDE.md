@@ -52,8 +52,8 @@ The decisions below **override the spec** where they differ.
    streak, XP, reminder computation, workout state machine, splash frame function + golden test.
    Then the library schema (Zod), starter library, the in-app import and the local builder. ✅
 3. Onboarding + exercise library screens (editable cards: text, image, video). ✅
-4. Guided workout + Today screen + animated splash. ✅ Left over: replace an exercise mid-session;
-   the rest-end notification when the app is in the background moves to step 5.
+4. Guided workout + Today screen + animated splash. ✅ The rest-end notification when the app is
+   in the background moves to step 5.
 5. Notifications (weekly base, 14-day personalised layer, absence nudges, commitment, nudges).
 6. Progress + Settings (heatmap, stats, history, measurements, XP/badges, JSON export/import).
 7. Health Connect (write-only).
