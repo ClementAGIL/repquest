@@ -8,6 +8,11 @@ import { useStoredValue } from '@/hooks/use-stored-value';
 import type { LibraryInfo } from '@/db/catalog-repository';
 
 const LINKS: { title: string; subtitle: string; href: Href }[] = [
+  {
+    title: 'Workout',
+    subtitle: 'Daily minimum, session length, rests, sounds',
+    href: '/settings/workout',
+  },
   { title: 'Equipment', subtitle: 'What you own at home', href: '/settings/equipment' },
   {
     title: 'Weights and plates',
@@ -50,7 +55,7 @@ export function SettingsScreen() {
           />
         ) : null}
       </Card>
-      <ComingSoon feature="Workout settings, backup and Health Connect" step={6} />
+      <ComingSoon feature="Backup and Health Connect" step={6} />
     </Screen>
   );
 }
