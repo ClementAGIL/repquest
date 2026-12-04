@@ -105,6 +105,8 @@ src/theme.ts      design tokens: colors, spacing, radius, typography
   only calls them. Domain time comes from parameters (`now`), never `Date.now()` inside rules.
 - Timers are timestamp-based (`endsAt`), never `setInterval` countdowns.
 - Calendar days are local `YYYY-MM-DD`; day arithmetic is done at local noon (DST-safe).
+- Live data: `useLiveQuery` from `src/hooks/use-live-query.ts` (coalesced per table), never
+  drizzle's own, which re-queries once per changed row and freezes the app on bulk writes.
 - Performance: no heavy work in render; memoise lists; FlatList for long lists; never load media
   into JS memory (copy files by URI); animations run on the UI thread (Reanimated worklets).
 - Security: no secrets in the repo; validate every imported file (Zod) and path; keep user media

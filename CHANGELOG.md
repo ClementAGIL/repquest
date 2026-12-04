@@ -17,6 +17,8 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
 - Backup and reset: export one JSON file to a folder you pick, restore it (validated, replaced in
   one transaction, nothing changes on error), or erase your data and start the onboarding again.
   Photos and videos added to exercises are not inside the backup.
+- Fixed: after a library import the app froze for minutes and showed stale screens (live lists
+  re-read the whole table once per imported row); they now refresh once per burst.
 
 ### Step 5: notifications
 
