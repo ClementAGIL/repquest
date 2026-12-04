@@ -26,7 +26,9 @@ function seedOnce(): DatabaseStatus {
     seedStarterLibrary(db);
     ensureEquipmentDefaults(db);
     ensureReminderDefaults(db);
-    useAppStore.setState({ onboarded: isOnboardingCompleted(db) });
+    const onboarded = isOnboardingCompleted(db);
+    // Full splash on the first launch, the short one on ordinary starts.
+    useAppStore.setState({ onboarded, splash: onboarded ? 'short' : 'full' });
     seedResult = { ready: true, error: null };
   } catch (e) {
     seedResult = { ready: false, error: e instanceof Error ? e : new Error(String(e)) };

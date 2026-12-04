@@ -37,6 +37,13 @@ export function SettingsScreen() {
           }
           onPress={() => router.push('/settings/library')}
         />
+        {__DEV__ ? (
+          <ListRow
+            title="Developer"
+            subtitle="Restart the onboarding, replay the splash"
+            onPress={() => router.push('/settings/developer')}
+          />
+        ) : null}
       </Card>
       <ComingSoon feature="Workout settings, backup and Health Connect" step={6} />
     </Screen>

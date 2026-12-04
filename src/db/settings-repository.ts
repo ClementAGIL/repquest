@@ -6,7 +6,7 @@ import {
 } from '@/domain/settings';
 
 import type { Database } from './client';
-import { getValue, setValue } from './key-value';
+import { deleteValue, getValue, setValue } from './key-value';
 
 /** Stored settings merged over the defaults, so new settings get their default value. */
 export function getSettings(db: Database): AppSettings {
@@ -38,6 +38,11 @@ export function isOnboardingCompleted(db: Database): boolean {
 
 export function completeOnboarding(db: Database, now: number): void {
   setValue(db, 'onboarding_completed_at', now);
+}
+
+/** Developer menu: the next start shows the onboarding again (answers are kept as defaults). */
+export function resetOnboarding(db: Database): void {
+  deleteValue(db, 'onboarding_completed_at');
 }
 
 /** Variant chain → active exercise id (bodyweight progressions). */

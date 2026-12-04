@@ -11,13 +11,13 @@ import Animated, {
 import Svg from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import type { SplashVariant } from '@/store/app-store';
+
 import { SceneArms, SceneRays } from './scene-arms';
 import { SceneBar, SceneShadow } from './scene-bar';
 import { SceneSun } from './scene-sun';
 import { SceneText } from './scene-text';
 import { C, SHORT_END, shortToFull, SKIP_TO, splashFrame, T } from './splash-frame';
-
-export type SplashVariant = 'full' | 'short';
 
 type Props = { variant: SplashVariant; onFinish: () => void };
 

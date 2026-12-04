@@ -12,7 +12,7 @@ export type StoreKey =
   | 'onboarding_completed_at'
   | 'active_variants';
 
-type Executor = Pick<Database, 'select' | 'insert'>;
+type Executor = Pick<Database, 'select' | 'insert' | 'delete'>;
 
 export function getValue<T>(db: Executor, key: StoreKey): T | null {
   const row = db.select().from(keyValue).where(eq(keyValue.key, key)).get();
@@ -24,4 +24,8 @@ export function setValue<T>(db: Executor, key: StoreKey, value: T): void {
     .values({ key, value })
     .onConflictDoUpdate({ target: keyValue.key, set: { value } })
     .run();
+}
+
+export function deleteValue(db: Executor, key: StoreKey): void {
+  db.delete(keyValue).where(eq(keyValue.key, key)).run();
 }

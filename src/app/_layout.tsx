@@ -1,10 +1,10 @@
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import { StartupError } from '@/screens/startup-error';
-import { AnimatedSplash, type SplashVariant } from '@/splash/animated-splash';
+import { AnimatedSplash } from '@/splash/animated-splash';
 import { useAppFonts } from '@/hooks/use-app-fonts';
 import { useDatabase } from '@/hooks/use-database';
 import { useAppStore } from '@/store/app-store';
@@ -54,13 +54,12 @@ export default function RootLayout() {
   );
 }
 
-/** Full animation on the first launch, the short one on ordinary starts; unmounted at the end. */
+/** The splash requested in the app store (startup, rewards, developer menu). */
 function StartupSplash() {
-  const [variant] = useState<SplashVariant>(() =>
-    useAppStore.getState().onboarded ? 'short' : 'full',
-  );
-  const [done, setDone] = useState(false);
-  return done ? null : <AnimatedSplash variant={variant} onFinish={() => setDone(true)} />;
+  const splash = useAppStore((s) => s.splash);
+  const run = useAppStore((s) => s.splashRun);
+  const endSplash = useAppStore((s) => s.endSplash);
+  return splash ? <AnimatedSplash key={run} variant={splash} onFinish={endSplash} /> : null;
 }
 
 /** Mounted once the database is ready: the onboarding flag is loaded by then. */
@@ -83,6 +82,9 @@ function RootNavigator() {
           name="settings/library"
           options={{ ...pageHeader, title: 'Exercise library' }}
         />
+        <Stack.Protected guard={__DEV__}>
+          <Stack.Screen name="settings/developer" options={{ ...pageHeader, title: 'Developer' }} />
+        </Stack.Protected>
       </Stack.Protected>
       <Stack.Protected guard={!onboarded}>
         <Stack.Screen name="onboarding" />
