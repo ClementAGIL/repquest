@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 
 import { StartupError } from '@/screens/startup-error';
 import { useAppFonts } from '@/hooks/use-app-fonts';
-import { useDatabaseMigrations } from '@/hooks/use-database-migrations';
+import { useDatabase } from '@/hooks/use-database';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -24,15 +24,15 @@ const navigationTheme = {
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useAppFonts();
-  const migrations = useDatabaseMigrations();
-  const ready = (fontsLoaded || !!fontError) && (migrations.success || !!migrations.error);
+  const database = useDatabase();
+  const ready = (fontsLoaded || !!fontError) && (database.ready || !!database.error);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
 
   if (!ready) return null;
-  if (migrations.error) return <StartupError error={migrations.error} />;
+  if (database.error) return <StartupError error={database.error} />;
 
   return (
     <ThemeProvider value={navigationTheme}>
