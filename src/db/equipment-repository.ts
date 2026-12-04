@@ -1,8 +1,14 @@
 import { eq } from 'drizzle-orm';
 
-import { ALWAYS_OWNED, DEFAULT_OWNED, DEFAULT_PLATES, EQUIPMENT } from '@/domain/equipment';
+import {
+  ALWAYS_OWNED,
+  DEFAULT_OWNED,
+  DEFAULT_PLATES,
+  EQUIPMENT,
+  IMPLEMENT_EQUIPMENT,
+} from '@/domain/equipment';
 import type { PlateInventory } from '@/domain/plates';
-import type { EquipmentId } from '@/domain/types';
+import type { EquipmentId, Implement } from '@/domain/types';
 import { slugify } from '@/utils/slugify';
 
 import type { Database } from './client';
@@ -33,6 +39,16 @@ export function ensureEquipmentDefaults(db: Database): void {
 
 export const equipmentQuery = (db: Database) => db.select().from(equipment);
 export const platesQuery = (db: Database) => db.select().from(plate).orderBy(plate.kg);
+
+/** Empty weight of the bar / dumbbell handle used by each implement (0 when unknown). */
+export function emptyKgLookup(db: Database): (implement: Implement) => number {
+  const rows = new Map(
+    equipmentQuery(db)
+      .all()
+      .map((r) => [r.id, r.emptyKg]),
+  );
+  return (implement) => rows.get(IMPLEMENT_EQUIPMENT[implement]) ?? 0;
+}
 
 export function ownedEquipmentIds(rows: readonly EquipmentRow[]): Set<EquipmentId> {
   const ids = rows.filter((r) => r.owned).map((r) => r.id as EquipmentId);

@@ -1,5 +1,5 @@
 /** Figures shown on Today (streak, level, today's minutes). */
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import { computeStreak, type StreakState } from '@/domain/streak';
 import type { IsoDate } from '@/domain/types';
@@ -19,6 +19,17 @@ export function activeDays(db: Database): Set<IsoDate> {
       .all()
       .map((r) => r.date),
   );
+}
+
+/** A validated full session (not minimal, not bonus) already exists on `date`. */
+export function fullDayEarned(db: Database, date: IsoDate): boolean {
+  const full = and(
+    eq(session.date, date),
+    eq(session.validated, true),
+    eq(session.minimal, false),
+    eq(session.bonus, false),
+  );
+  return db.select({ id: session.id }).from(session).where(full).limit(1).all().length > 0;
 }
 
 export const totalXp = (db: Database) => getValue<number>(db, 'xp_total') ?? 0;

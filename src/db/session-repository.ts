@@ -7,38 +7,25 @@ import { neighbourVariant } from '@/domain/exercise';
 import { EMPTY_STATE, exerciseOutcome } from '@/domain/exercise-outcome';
 import type { DayProgram } from '@/domain/program';
 import { hasDoneSet, sessionLogs, type ExerciseLogData } from '@/domain/session-log';
-import { computeStreak } from '@/domain/streak';
-import type { CardioMachine, Implement, IsoDate } from '@/domain/types';
-import { isDayValidated } from '@/domain/validation';
+import { sessionOutcome, type SessionOutcome, type WorkoutMode } from '@/domain/session-outcome';
+import type { CardioMachine, IsoDate } from '@/domain/types';
 import { effectiveSeconds, type WorkoutState } from '@/domain/workout-machine';
-import { sessionXp } from '@/domain/xp';
-import { IMPLEMENT_EQUIPMENT } from '@/domain/equipment';
 
 import type { Database } from './client';
-import { equipmentQuery, platesQuery } from './equipment-repository';
+import { emptyKgLookup, platesQuery } from './equipment-repository';
 import type { ExerciseView } from './exercise-view';
 import { setValue } from './key-value';
 import { exerciseViews, getCardioState } from './program-repository';
 import { cardioLog, exerciseState, session, sessionExercise, setLog } from './schema';
 import { saveActiveVariants, getSettings } from './settings-repository';
-import { activeDays, totalXp } from './stats-repository';
+import { activeDays, fullDayEarned, totalXp } from './stats-repository';
 
-export type WorkoutMode = 'full' | 'minimum' | 'bonus';
+export type { WorkoutMode };
 
-export interface SessionSummary {
-  validated: boolean;
-  /** This session validated the day for the first time. */
-  firstValidation: boolean;
+export interface SessionSummary extends SessionOutcome {
   effectiveSeconds: number;
-  xp: number;
-  streak: number;
-  bestStreak: number;
-  /** First validated day, new streak record or a 7 / 30 / 100-day milestone: full splash. */
-  reward: boolean;
   messages: string[];
 }
-
-const STREAK_MILESTONES = [7, 30, 100];
 
 const CARDIO_MACHINES: readonly CardioMachine[] = [
   'exercise_bike',
@@ -64,26 +51,19 @@ export function saveSession(
   },
 ): SessionSummary {
   const { mode, program, workout, now, date } = input;
-  const logs = sessionLogs(program, workout).filter(hasDoneSet);
+  const allLogs = sessionLogs(program, workout);
+  const logs = allLogs.filter(hasDoneSet);
   const seconds = effectiveSeconds(workout, now);
-  const minimalDone =
-    mode === 'minimum' && logs.length > 0 && logs.every((l) => l.sets.every((s) => s.done));
-  const validated = isDayValidated(seconds, getSettings(db).minDailyMinutes, minimalDone);
-  const before = activeDays(db);
-  const firstValidation = validated && !before.has(date);
-  const days = validated ? new Set([...before, date]) : before;
-  const streak = computeStreak(days, date);
-  const previousBest = computeStreak(before, date).best;
-  const reward =
-    firstValidation &&
-    (before.size === 0 ||
-      streak.current > previousBest ||
-      STREAK_MILESTONES.includes(streak.current));
-  const xp = sessionXp({
+  const outcome = sessionOutcome({
+    mode,
+    date,
     effectiveSeconds: seconds,
-    validatedFullDay: firstValidation && mode === 'full',
-    streak: streak.current,
+    minDailyMinutes: getSettings(db).minDailyMinutes,
+    logs: allLogs,
+    activeDaysBefore: activeDays(db),
+    fullDayAlreadyEarned: fullDayEarned(db, date),
   });
+  const { validated, xp } = outcome;
   const messages: string[] = [];
 
   // Synchronous connection: every write below runs inside this transaction.
@@ -108,16 +88,7 @@ export function saveSession(
     setValue(db, 'xp_total', totalXp(db) + xp);
   });
 
-  return {
-    validated,
-    firstValidation,
-    effectiveSeconds: seconds,
-    xp,
-    streak: streak.current,
-    bestStreak: streak.best,
-    reward,
-    messages,
-  };
+  return { ...outcome, effectiveSeconds: seconds, messages };
 }
 
 function writeLog(
@@ -170,14 +141,9 @@ function applyOutcomes(
   now: number,
 ): string[] {
   const messages: string[] = [];
-  const equipment = new Map(
-    equipmentQuery(db)
-      .all()
-      .map((r) => [r.id, r]),
-  );
   const ctx = {
     inventory: platesQuery(db).all(),
-    emptyKgOf: (i: Implement) => equipment.get(IMPLEMENT_EQUIPMENT[i])?.emptyKg ?? 0,
+    emptyKgOf: emptyKgLookup(db),
     date,
     now,
   };

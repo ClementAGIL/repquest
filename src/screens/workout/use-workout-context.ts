@@ -1,9 +1,8 @@
 import { useState } from 'react';
 
 import { db } from '@/db/client';
-import { equipmentQuery, platesQuery } from '@/db/equipment-repository';
+import { emptyKgLookup, platesQuery } from '@/db/equipment-repository';
 import { exerciseViews } from '@/db/program-repository';
-import { IMPLEMENT_EQUIPMENT } from '@/domain/equipment';
 import type { WorkoutStep } from '@/domain/workout-plan';
 import { loadText } from '@/utils/program-labels';
 
@@ -11,19 +10,19 @@ import { loadText } from '@/utils/program-labels';
 export function useWorkoutContext() {
   const [ctx] = useState(() => {
     const defs = exerciseViews(db);
-    const equipment = new Map(
-      equipmentQuery(db)
-        .all()
-        .map((r) => [r.id, r]),
-    );
+    const emptyKgOf = emptyKgLookup(db);
     const inventory = platesQuery(db).all();
     const loadOf = (step: WorkoutStep): string | null => {
       const implement = defs.get(step.exerciseId)?.implement;
       if (step.loadKg === null || !implement) return null;
-      const emptyKg = equipment.get(IMPLEMENT_EQUIPMENT[implement])?.emptyKg ?? 0;
-      return loadText(step.loadKg, implement, emptyKg, inventory);
+      return loadText(step.loadKg, implement, emptyKgOf(implement), inventory);
     };
-    return { defs, loadOf, nameOf: (id: string) => defs.get(id)?.name ?? id };
+    /** Empty weight of the exercise's bar or dumbbell (0 for bodyweight moves). */
+    const emptyKgOfExercise = (id: string) => {
+      const implement = defs.get(id)?.implement;
+      return implement ? emptyKgOf(implement) : 0;
+    };
+    return { defs, loadOf, emptyKgOfExercise, nameOf: (id: string) => defs.get(id)?.name ?? id };
   });
   return ctx;
 }
