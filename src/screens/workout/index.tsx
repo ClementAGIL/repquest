@@ -1,0 +1,108 @@
+import { useKeepAwake } from 'expo-keep-awake';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { AppText } from '@/components/app-text';
+import { Button } from '@/components/button';
+import type { WorkoutMode } from '@/db/session-repository';
+import { useAppStore } from '@/store/app-store';
+import { colors, spacing } from '@/theme';
+
+import { CalibrationForm } from './calibration-form';
+import { Controls } from './controls';
+import { FeelingView } from './feeling-view';
+import { Overview } from './overview';
+import { StepView } from './step-view';
+import { SummaryView } from './summary-view';
+import { useWorkout } from './use-workout';
+import { useWorkoutContext } from './use-workout-context';
+
+const MODES: readonly WorkoutMode[] = ['full', 'minimum', 'bonus'];
+
+/** F3: the guided workout (full-screen modal). `?mode=minimum` (or `quick=1`) for the 1-minute version. */
+export function WorkoutScreen() {
+  useKeepAwake();
+  const params = useLocalSearchParams<{ mode?: string; quick?: string }>();
+  const mode: WorkoutMode =
+    params.quick === '1' ? 'minimum' : (MODES.find((m) => m === params.mode) ?? 'full');
+  const { active, state, now, summary, send } = useWorkout(mode);
+  const ctx = useWorkoutContext();
+  const playSplash = useAppStore((s) => s.playSplash);
+  const [showOverview, setShowOverview] = useState(false);
+
+  const close = () => {
+    router.back();
+    if (summary?.reward) playSplash('full');
+  };
+
+  if (!active || !state) {
+    return (
+      <Frame>
+        <AppText variant="title">Nothing to do</AppText>
+        <AppText tone="muted">Add exercises to your list in the Exercises tab first.</AppText>
+        <Button label="Close" onPress={() => router.back()} />
+      </Frame>
+    );
+  }
+  if (summary)
+    return (
+      <Frame>
+        <SummaryView summary={summary} onClose={close} />
+      </Frame>
+    );
+
+  const step = state.steps[state.cursor];
+  if (state.phase === 'feedback' && step) {
+    return (
+      <Frame>
+        <FeelingView
+          exerciseName={ctx.nameOf(step.exerciseId)}
+          onPick={(value) => send({ type: 'FEELING', value, now: Date.now() })}
+        />
+      </Frame>
+    );
+  }
+  // The test set of the current exercise, once done: its load sets the next sets.
+  const calibrationIndex = state.steps.findIndex(
+    (s, i) => s.isCalibration && s.itemIndex === step?.itemIndex && state.records[i]?.done,
+  );
+
+  return (
+    <Frame>
+      <StepView state={state} now={now} ctx={ctx} send={send} />
+      {calibrationIndex !== -1 ? (
+        <CalibrationForm
+          key={calibrationIndex}
+          state={state}
+          index={calibrationIndex}
+          send={send}
+        />
+      ) : null}
+      <Controls
+        state={state}
+        send={send}
+        showOverview={showOverview}
+        onToggleOverview={() => setShowOverview((v) => !v)}
+      />
+      {showOverview ? <Overview state={state} ctx={ctx} send={send} /> : null}
+    </Frame>
+  );
+}
+
+function Frame({ children }: { children: React.ReactNode }) {
+  return (
+    <SafeAreaView style={styles.safe}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.inner}>{children}</View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.background },
+  content: { flexGrow: 1, padding: spacing.lg },
+  inner: { gap: spacing.lg },
+});
