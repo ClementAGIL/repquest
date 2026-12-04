@@ -28,6 +28,26 @@
         {
           "backgroundColor": "#16181D"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "RepQuest uses the camera to take a photo for an exercise card.",
+          "microphonePermission": false,
+          "dark": {
+            "colors": {
+              "cropToolbarColor": "#16181D",
+              "cropBackgroundColor": "#16181D"
+            }
+          }
+        }
+      ],
+      [
+        "expo-video",
+        {
+          "supportsBackgroundPlayback": false,
+          "supportsPictureInPicture": false
+        }
       ]
     ],
     "experiments": {
