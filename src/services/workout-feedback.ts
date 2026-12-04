@@ -1,6 +1,7 @@
 /**
  * Beeps and vibrations of the guided workout (F3). Beeps duck other audio (music keeps playing,
- * quieter) and are muted when the phone is on silent or vibrate: only vibrations remain then.
+ * quieter) and play on the media volume even when the phone is on silent or vibrate (a workout
+ * timer must be heard); the beep volume setting turns them off.
  */
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
@@ -41,7 +42,7 @@ let players: Partial<Record<Sound, AudioPlayer>> = {};
 
 /** Prepares the audio session and preloads the sounds; call when a workout opens. */
 export async function prepareFeedback(): Promise<void> {
-  await setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'duckOthers' });
+  await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers' });
   for (const sound of Object.keys(SOURCES) as Sound[]) {
     players[sound] ??= createAudioPlayer(SOURCES[sound]);
   }
