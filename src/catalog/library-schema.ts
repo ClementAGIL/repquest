@@ -22,7 +22,7 @@ export const mediaPath = z.string().regex(/^media\/[A-Za-z0-9_-]{1,64}\.(gif|web
 
 const equipmentId = z.union([
   z.enum(BUILT_IN_EQUIPMENT_IDS),
-  z.string().regex(/^custom_[a-z0-9_]{1,40}$/),
+  z.templateLiteral(['custom_', z.string().regex(/^[a-z0-9_]{1,40}$/)]),
 ]);
 
 export const libraryExerciseSchema = z
