@@ -1,0 +1,21 @@
+import { eq } from 'drizzle-orm';
+
+import type { Database } from './client';
+import { keyValue } from './schema';
+
+/** Keys of the key/value table; one place so they never collide. */
+export type StoreKey = 'starter_version' | 'library_info';
+
+type Executor = Pick<Database, 'select' | 'insert'>;
+
+export function getValue<T>(db: Executor, key: StoreKey): T | null {
+  const row = db.select().from(keyValue).where(eq(keyValue.key, key)).get();
+  return row ? (row.value as T) : null;
+}
+
+export function setValue<T>(db: Executor, key: StoreKey, value: T): void {
+  db.insert(keyValue)
+    .values({ key, value })
+    .onConflictDoUpdate({ target: keyValue.key, set: { value } })
+    .run();
+}
