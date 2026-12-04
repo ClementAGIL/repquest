@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -16,31 +16,50 @@ const RIR = [
   { value: '3', label: '3+' },
 ] as const;
 
-type Props = { state: WorkoutState; index: number; send: (e: WorkoutEvent) => void };
+/** First load offered when nothing is known (never below the empty bar). */
+const DEFAULT_TEST_KG = 10;
+
+type Props = {
+  state: WorkoutState;
+  index: number;
+  emptyKg: number;
+  send: (e: WorkoutEvent) => void;
+};
 
 /**
  * F9: the test set of a loaded exercise. The load also becomes the planned load of the next sets;
  * the session end turns load × reps × reps in reserve into the working load.
  */
-export function CalibrationForm({ state, index, send }: Props) {
+export function CalibrationForm({ state, index, emptyKg, send }: Props) {
   const step = state.steps[index]!;
   const record = state.records[index]!;
-  const [kg, setKg] = useState(record.doneKg ?? 10);
+  const [kg, setKg] = useState(record.doneKg ?? Math.max(DEFAULT_TEST_KG, emptyKg));
   const [reps, setReps] = useState(record.doneReps ?? 8);
   const [rir, setRir] = useState(record.repsInReserve ?? 2);
 
+  const commit = (v: { kg: number; reps: number; rir: number }) => {
+    send({
+      type: 'EDIT_SET',
+      index,
+      patch: { doneKg: v.kg, doneReps: v.reps, repsInReserve: v.rir },
+    });
+    send({ type: 'SET_PLANNED_LOAD', itemIndex: step.itemIndex, loadKg: v.kg });
+  };
   const save = (patch: { kg?: number; reps?: number; rir?: number }) => {
     const next = { kg: patch.kg ?? kg, reps: patch.reps ?? reps, rir: patch.rir ?? rir };
     setKg(next.kg);
     setReps(next.reps);
     setRir(next.rir);
-    send({
-      type: 'EDIT_SET',
-      index,
-      patch: { doneKg: next.kg, doneReps: next.reps, repsInReserve: next.rir },
-    });
-    send({ type: 'SET_PLANNED_LOAD', itemIndex: step.itemIndex, loadKg: next.kg });
+    commit(next);
   };
+
+  // The values shown count even when the user does not touch them.
+  const unsaved = record.doneKg === null;
+  useEffect(() => {
+    if (unsaved) commit({ kg, reps, rir });
+    // Once, when the form appears for a test set without recorded values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <Card style={styles.card}>

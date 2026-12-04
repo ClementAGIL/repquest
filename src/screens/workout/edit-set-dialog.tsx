@@ -27,7 +27,8 @@ export function EditSetDialog({ state, index, onSave, onClose }: Props) {
   const [kg, setKg] = useState(record.doneKg ?? step.loadKg);
 
   const save = () => {
-    onSave(timed ? { doneSeconds: value } : { doneReps: value, doneKg: kg });
+    const load = kg === null ? {} : { doneKg: kg };
+    onSave(timed ? { doneSeconds: value, ...load } : { doneReps: value, ...load });
     onClose();
   };
 

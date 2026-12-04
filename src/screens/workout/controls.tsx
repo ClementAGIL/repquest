@@ -35,7 +35,9 @@ export function Controls({ state, send, showOverview, onToggleOverview }: Props)
       {canPause ? (
         <Small label="Pause" onPress={() => send({ type: 'PAUSE', now: now() })} />
       ) : null}
-      <Small label="Skip exercise" onPress={() => send({ type: 'SKIP_EXERCISE', now: now() })} />
+      {state.phase !== 'paused' ? (
+        <Small label="Skip exercise" onPress={() => send({ type: 'SKIP_EXERCISE', now: now() })} />
+      ) : null}
       {step ? (
         <Small
           label="Card"

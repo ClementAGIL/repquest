@@ -29,15 +29,16 @@ export function finishActive(active: ActiveWorkout, now: number): SessionSummary
 }
 
 /**
- * Resumes today's unfinished workout, or starts a new one. An unfinished workout of an earlier
- * day is stored as it was left.
+ * Resumes today's unfinished workout of the same mode, or starts a new one. Any other unfinished
+ * workout (earlier day, other mode) is stored as it was left, if anything was done.
  */
 export function openWorkout(mode: WorkoutMode, now: number): ActiveWorkout | null {
   const date = toIsoDate(now);
   const stored = getValue<ActiveWorkout>(db, 'active_workout');
   if (stored && stored.state.phase !== 'done') {
-    if (stored.date === date) return stored;
-    finishActive(stored, stored.state.phaseStartedAt);
+    if (stored.date === date && stored.mode === mode) return stored;
+    if (stored.state.records.some((r) => r.done)) finishActive(stored, stored.state.phaseStartedAt);
+    else clearActive();
   }
   const program = mode === 'minimum' ? getMinimumProgram(db, date) : getDayProgram(db, date);
   if (!program || program.items.length === 0) return null;
