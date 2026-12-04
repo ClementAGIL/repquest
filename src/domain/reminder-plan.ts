@@ -39,6 +39,8 @@ export interface PlannedNotification extends MessageText {
   /** Category with action buttons: 'reminder' (Just 1 set / Later) or 'commitment'. */
   categoryId: 'reminder' | 'commitment' | null;
   url: string;
+  /** Commitment only: the day the chosen time applies to. */
+  forDate?: IsoDate;
 }
 
 export interface DaySchedule {
@@ -148,16 +150,16 @@ function planDay(input: ReminderInput, day: IsoDate, personalised: boolean) {
   if (personalised && isValidTime(input.commitmentTime)) {
     const clash = !skipTraining && times.includes(input.commitmentTime);
     const at = atLocal(day, input.commitmentTime) + (clash ? COMMITMENT_SHIFT_MIN * MIN : 0);
-    out.push(
-      note(
-        `commitment:${day}`,
-        'commitment',
-        at,
-        commitmentMessage(),
-        'commitment',
-        DEEP_LINK_HOME,
-      ),
+    const commitment = note(
+      `commitment:${day}`,
+      'commitment',
+      at,
+      commitmentMessage(),
+      'commitment',
+      DEEP_LINK_HOME,
     );
+    // The answer applies to the next day, even when given after midnight.
+    out.push({ ...commitment, forDate: addDays(day, 1) });
   }
   return out;
 }
