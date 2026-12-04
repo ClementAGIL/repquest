@@ -5,8 +5,12 @@ import type { WorkoutStep } from '@/domain/workout-plan';
 const SIDE = { L: 'left side', R: 'right side' } as const;
 
 /** "Set 2 / 3 · left side", or "Round 2 / 3" in a circuit / interval session. */
-export function setLabel(state: WorkoutState, itemType: PlannedItem['type'] | undefined): string {
-  const step = state.steps[state.cursor];
+export function setLabel(
+  state: WorkoutState,
+  index: number,
+  itemType: PlannedItem['type'] | undefined,
+): string {
+  const step = state.steps[index];
   if (!step) return '';
   const sameExercise = state.steps.filter(
     (s) =>

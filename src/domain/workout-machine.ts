@@ -159,6 +159,13 @@ function replaceExercise(
   return enter({ ...s, steps, records, cursor: insertAt }, 'awaitingStart', now, null);
 }
 
+/** The step the screen shows: during a rest between sets, the upcoming set (load, target). */
+export function shownIndex(s: WorkoutState): number {
+  if (s.phase !== 'rest') return s.cursor;
+  const next = nextPending(s, s.cursor);
+  return next === -1 ? s.cursor : next;
+}
+
 /** Effective seconds so far (effort + rest, pauses excluded). */
 export const effectiveSeconds = (s: WorkoutState, now: number) =>
   Math.floor(effectiveMs(s.clock, now) / 1000);

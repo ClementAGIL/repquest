@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { db } from '@/db/client';
 import { emptyKgLookup, platesQuery } from '@/db/equipment-repository';
 import { exerciseViews } from '@/db/program-repository';
+import { suggestedTestKg } from '@/domain/calibration';
 import type { WorkoutStep } from '@/domain/workout-plan';
 import { loadText } from '@/utils/program-labels';
 
@@ -22,7 +23,15 @@ export function useWorkoutContext() {
       const implement = defs.get(id)?.implement;
       return implement ? emptyKgOf(implement) : 0;
     };
-    return { defs, loadOf, emptyKgOfExercise, nameOf: (id: string) => defs.get(id)?.name ?? id };
+    /** Load to start a test set from, with its plates; null for bodyweight moves. */
+    const testLoadOf = (id: string): string | null => {
+      const implement = defs.get(id)?.implement;
+      if (!implement) return null;
+      const empty = emptyKgOf(implement);
+      return loadText(suggestedTestKg(empty), implement, empty, inventory);
+    };
+    const nameOf = (id: string) => defs.get(id)?.name ?? id;
+    return { defs, loadOf, emptyKgOfExercise, testLoadOf, nameOf };
   });
   return ctx;
 }

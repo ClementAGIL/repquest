@@ -2,11 +2,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import type { WorkoutEvent, WorkoutState } from '@/domain/workout-machine';
+import type { PlannedItem } from '@/domain/program';
+import { shownIndex, type WorkoutEvent, type WorkoutState } from '@/domain/workout-machine';
 import { spacing } from '@/theme';
 import { formatDuration } from '@/utils/format';
 
-import type { PlannedItem } from '@/domain/program';
+import { CalibrationIntro } from './calibration-intro';
+import { ExerciseGuide } from './exercise-guide';
 import { setLabel, stepTarget } from './step-labels';
 import type { WorkoutContext } from './use-workout-context';
 
@@ -24,26 +26,31 @@ const PHASE_TITLE: Partial<Record<WorkoutState['phase'], string>> = {
   awaitingStart: 'Ready?',
   countdown: 'Get ready',
   work: 'Go',
-  rest: 'Rest',
+  rest: 'Rest · next set',
   transition: 'Next exercise',
   paused: 'Paused',
 };
 
-/** The current exercise in large: name, set X / N, target, load, timer, main button. */
-export function StepView({ state, now, ctx, itemType, send }: Props) {
-  const step = state.steps[state.cursor];
-  if (!step) return null;
-  const def = ctx.defs.get(step.exerciseId);
+/** Phases before a set starts: room for the full guide and the test-set explanation. */
+const WAITING: readonly WorkoutState['phase'][] = ['ready', 'awaitingStart', 'transition'];
+
+function timerText(state: WorkoutState, now: number): string | null {
   const remaining = state.endsAt === null ? null : Math.max(0, state.endsAt - now);
-  const elapsed = now - state.phaseStartedAt;
-  const timer =
-    state.phase === 'countdown'
-      ? `${Math.max(1, Math.ceil((remaining ?? 0) / 1000))}`
-      : remaining !== null
-        ? formatDuration(remaining / 1000)
-        : state.phase === 'work'
-          ? formatDuration(elapsed / 1000)
-          : null;
+  if (state.phase === 'countdown') return `${Math.max(1, Math.ceil((remaining ?? 0) / 1000))}`;
+  if (remaining !== null) return formatDuration(remaining / 1000);
+  return state.phase === 'work' ? formatDuration((now - state.phaseStartedAt) / 1000) : null;
+}
+
+/**
+ * The step in large: name, set X / N, target, load, how to do it, timer, main button. During a
+ * rest between sets it shows the upcoming set, so its load can be prepared.
+ */
+export function StepView({ state, now, ctx, itemType, send }: Props) {
+  const index = shownIndex(state);
+  const step = state.steps[index];
+  if (!step) return null;
+  const waiting = WAITING.includes(state.phase);
+  const timer = timerText(state, now);
   const load = ctx.loadOf(step);
 
   return (
@@ -54,18 +61,21 @@ export function StepView({ state, now, ctx, itemType, send }: Props) {
       <AppText variant="title" accessibilityRole="header">
         {ctx.nameOf(step.exerciseId)}
       </AppText>
-      <AppText tone="muted">{setLabel(state, itemType)}</AppText>
+      <AppText tone="muted">{setLabel(state, index, itemType)}</AppText>
       <AppText variant="heading">{stepTarget(step)}</AppText>
-      {load ? <AppText>{load}</AppText> : null}
-      {step.isCalibration ? (
+      {load ? <AppText variant="bodyStrong">{load}</AppText> : null}
+      {step.isCalibration && waiting ? (
+        <CalibrationIntro suggestedLoad={ctx.testLoadOf(step.exerciseId)} />
+      ) : step.isCalibration ? (
         <AppText variant="caption" tone="accent">
-          Test set: choose a load you can lift 6 to 12 times cleanly, stop with 1 or 2 reps left.
-        </AppText>
-      ) : def?.cue ? (
-        <AppText variant="caption" tone="muted">
-          {def.cue}
+          Test set: as many clean reps as you can, stop with 1 or 2 left.
         </AppText>
       ) : null}
+      <ExerciseGuide
+        key={step.exerciseId}
+        exercise={ctx.defs.get(step.exerciseId)}
+        compact={!waiting}
+      />
       {timer ? (
         <AppText variant="timer" style={styles.timer} accessibilityLiveRegion="polite">
           {timer}

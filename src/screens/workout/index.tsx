@@ -69,13 +69,15 @@ export function WorkoutScreen() {
       </Frame>
     );
   }
-  // The test set of the current exercise, once done: its load sets the next sets.
+  // The test set of the current exercise, once done: its load sets the next sets. The form stays
+  // until the following set is done, so the values can still be corrected during that set.
   const calibrationIndex = state.steps.findIndex(
     (s, i) =>
       s.isCalibration &&
       s.itemIndex === step?.itemIndex &&
       s.exerciseId === step.exerciseId &&
-      state.records[i]?.done,
+      state.records[i]?.done &&
+      !state.records[i + 1]?.done,
   );
 
   const canReplace =
