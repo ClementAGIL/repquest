@@ -1,9 +1,10 @@
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { StartupError } from '@/screens/startup-error';
+import { AnimatedSplash, type SplashVariant } from '@/splash/animated-splash';
 import { useAppFonts } from '@/hooks/use-app-fonts';
 import { useDatabase } from '@/hooks/use-database';
 import { useAppStore } from '@/store/app-store';
@@ -48,8 +49,18 @@ export default function RootLayout() {
     <ThemeProvider value={navigationTheme}>
       <StatusBar style="light" />
       <RootNavigator />
+      <StartupSplash />
     </ThemeProvider>
   );
+}
+
+/** Full animation on the first launch, the short one on ordinary starts; unmounted at the end. */
+function StartupSplash() {
+  const [variant] = useState<SplashVariant>(() =>
+    useAppStore.getState().onboarded ? 'short' : 'full',
+  );
+  const [done, setDone] = useState(false);
+  return done ? null : <AnimatedSplash variant={variant} onFinish={() => setDone(true)} />;
 }
 
 /** Mounted once the database is ready: the onboarding flag is loaded by then. */

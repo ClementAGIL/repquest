@@ -53,7 +53,8 @@ The decisions below **override the spec** where they differ.
    Then the library schema (Zod), starter library, the in-app import and the local builder. ✅
 3. Onboarding + exercise library screens (editable cards: text, image, video). Code done, to test on
    the phone once the Android build works.
-4. Guided workout + Today screen + animated splash.
+4. Guided workout + Today screen + animated splash (splash done: `src/splash/animated-splash.tsx`;
+   full version on first launch only until rewards exist).
 5. Notifications (weekly base, 14-day personalised layer, absence nudges, commitment, nudges).
 6. Progress + Settings (heatmap, stats, history, measurements, XP/badges, JSON export/import).
 7. Health Connect (write-only).
