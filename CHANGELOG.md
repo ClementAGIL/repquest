@@ -20,6 +20,8 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
 - Smoother short splash: no more sweat flash or 3.7× rush (at most 2.2×, 2.5 s); the reminder
   plan is rebuilt after the splash instead of during it.
 - Fixed: ticking an exercise in the Exercises tab did not update the list.
+- Exercises tab: ticks show at once; rows show favourite, image and video icons; a media filter
+  (with image, with video, image + video).
 - An imported library can give the starter exercises an animation and steps (43 of 53 with the
   current builder).
 
