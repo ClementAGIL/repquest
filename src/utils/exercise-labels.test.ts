@@ -1,6 +1,6 @@
 import { makeExercise } from '@/domain/__fixtures__/exercises';
 
-import { prescriptionLabel, requirementLabel } from './exercise-labels';
+import { muscleTags, prescriptionLabel, requirementLabel } from './exercise-labels';
 
 describe('prescriptionLabel', () => {
   it('formats reps, time and per-side ranges', () => {
@@ -37,5 +37,15 @@ describe('requirementLabel', () => {
       ),
     ).toBe('Bench + Dumbbells or Kettlebell');
     expect(requirementLabel([], (id) => id)).toBe('Bodyweight');
+  });
+});
+
+describe('muscleTags', () => {
+  it('capitalises, trims and drops duplicates in any case', () => {
+    expect(muscleTags(['glutes', ' Quads', 'Glutes', '', 'lower back'])).toEqual([
+      'Glutes',
+      'Quads',
+      'Lower back',
+    ]);
   });
 });

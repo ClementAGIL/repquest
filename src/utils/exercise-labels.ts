@@ -19,3 +19,15 @@ export function requirementLabel(
   const groups = requires.filter((g) => g.length > 0).map((g) => g.map(nameOf).join(' or '));
   return groups.length > 0 ? groups.join(' + ') : 'Bodyweight';
 }
+
+/** Muscle names as tags: capitalised, duplicates (any case) dropped, order kept (target first). */
+export function muscleTags(muscles: readonly string[]): string[] {
+  const seen = new Set<string>();
+  return muscles.flatMap((m) => {
+    const name = m.trim();
+    const key = name.toLowerCase();
+    if (!name || seen.has(key)) return [];
+    seen.add(key);
+    return [name.charAt(0).toUpperCase() + name.slice(1)];
+  });
+}

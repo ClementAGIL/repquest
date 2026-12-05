@@ -6,6 +6,7 @@ import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { CommitField } from '@/components/commit-field';
+import { MuscleTags } from '@/components/muscle-tags';
 import { SectionHeader } from '@/components/section-header';
 import { db } from '@/db/client';
 import { getLibraryInfo } from '@/db/catalog-repository';
@@ -37,6 +38,7 @@ export function CardMedia({ exercise }: { exercise: ExerciseView }) {
         <Image source={exercise.imageUri} style={styles.media} contentFit="cover" />
       ) : null}
       {exercise.videoUri ? <LocalVideo uri={exercise.videoUri} /> : null}
+      <MuscleTags muscles={exercise.muscles} />
 
       <SectionHeader title="My media" />
       <View style={styles.row}>

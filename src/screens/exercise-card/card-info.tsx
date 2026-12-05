@@ -22,9 +22,6 @@ export function CardInfo({ exercise }: { exercise: ExerciseView }) {
         </AppText>
       ))}
       <Line label="Equipment" value={requirementLabel(exercise.requires, nameOf)} />
-      {exercise.muscles.length > 0 ? (
-        <Line label="Muscles" value={exercise.muscles.join(', ')} />
-      ) : null}
       {exercise.orphaned ? (
         <AppText variant="caption" tone="muted">
           No longer in the imported library; kept because it is in your list or history.
