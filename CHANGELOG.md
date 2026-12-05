@@ -5,6 +5,18 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
 
 ## [Unreleased]
 
+### Weekly split (after testing step 6)
+
+- New 7-day rotation: push (chest, shoulders, triceps) → legs and core → cardio → pull (back,
+  rear shoulders, biceps) → isolation → cardio → isolation. It still advances on validated days.
+- Strength days plan at least 3 exercises (4 from 25 min): the main compound lift first, then
+  one exercise per muscle of the day not covered yet. Isolation days plan 4 single-joint
+  exercises, 2 per muscle group, picking the groups that rested longest (never one trained the
+  day before); Today names them ("Isolation · Chest, Triceps").
+- Planned session: 15 to 30 min, 20 min by default.
+- Settings › Workout › Weekly circuit (off by default): the circuit replaces the second cardio day.
+- Test sets of single-joint exercises start around 4 kg instead of 10 kg.
+
 ### Workout improvements (after testing step 6)
 
 - Before a set: the exercise animation or photo, its key cue and the steps on demand; smaller

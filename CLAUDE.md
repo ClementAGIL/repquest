@@ -40,6 +40,14 @@ The decisions below **override the spec** where they differ.
   (15 days personalised: texts with numbers, follow-ups, prep, evening commitment); the service
   cancels and reschedules everything on each open, foreground, workout end and schedule change.
 - Cardio: once 20 min of endurance are held, cardio days alternate intervals / endurance.
+- **Rotation (2026-12-05, overrides the spec's upper → circuit → lower → cardio and 10–15 min)**:
+  push → legs + core → cardio → pull → isolation → cardio → isolation, advancing on validated
+  full days. Triceps go with push, biceps and rear shoulders with pull (`splitOf` in
+  `muscles.ts`, from the target muscle = the first one). At least 3 exercises (4 from 25 min);
+  isolation days take 4 single-joint exercises, 2 per muscle group, rested groups first (not
+  trained today or yesterday). Default planned session 20 min. The circuit stays as an opt-in
+  "Weekly circuit" setting that replaces the second cardio day. Single-joint test sets start at
+  4 kg instead of 10 kg.
 - XP: 10 per effective minute + 50 per validated full day + 5 × streak (capped at 30 days);
   level L at 75·(L−1)·L XP.
 - Android build needs Windows long paths enabled + CMake ≥ 3.31 (ninja with long-path support):
@@ -119,7 +127,10 @@ src/theme.ts      design tokens: colors, spacing, radius, typography
 
 ## Domain map
 
-- `program.ts` builds today's `DayProgram`; `workout-plan.ts` flattens it into `WorkoutStep`s;
+- `rotation.ts` gives the day type; `program.ts` builds today's `DayProgram` (circuit and cardio
+  days), `program-days.ts` the push / pull / legs and isolation days, `training-history.ts` the
+  rested muscle groups. A stored program of an older `PROGRAM_FORMAT` is rebuilt.
+  `workout-plan.ts` flattens the program into `WorkoutStep`s;
   `workout-machine.ts` (+ `workout-state.ts`, `workout-transitions.ts`, `workout-time.ts`) is the
   reducer the workout screen drives with `TICK(now)`.
 - `progression.ts` / `cardio.ts` / `calibration.ts` update an exercise after a session;

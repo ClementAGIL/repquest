@@ -2,6 +2,7 @@ import {
   estimateOneRepMax,
   isReliableEstimate,
   needsRecalibration,
+  suggestedTestKg,
   workingLoad,
 } from './calibration';
 import type { PlateInventory } from './plates';
@@ -33,5 +34,13 @@ describe('calibration', () => {
   it('asks for a new estimate when reps beat the target by 4 or more', () => {
     expect(needsRecalibration(10, 14)).toBe(true);
     expect(needsRecalibration(10, 13)).toBe(false);
+  });
+});
+
+describe('suggestedTestKg', () => {
+  it('starts lighter for single-joint moves, never below the empty implement', () => {
+    expect(suggestedTestKg(2)).toBe(10);
+    expect(suggestedTestKg(2, false)).toBe(4);
+    expect(suggestedTestKg(12, false)).toBe(12);
   });
 });

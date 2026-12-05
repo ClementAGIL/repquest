@@ -30,6 +30,8 @@ export interface AppSettings {
   workout: WorkoutSettings;
   minDailyMinutes: number;
   finisherEnabled: boolean;
+  /** Weekly circuit (stations back to back) instead of the second cardio day. */
+  circuitDay: boolean;
   defaultEndMode: SetEndMode;
   nudgeEnabled: boolean;
   vibration: boolean;
@@ -43,6 +45,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   workout: DEFAULT_WORKOUT_SETTINGS,
   minDailyMinutes: DEFAULT_MIN_DAILY_MINUTES,
   finisherEnabled: true,
+  circuitDay: false,
   defaultEndMode: 'manual',
   nudgeEnabled: true,
   vibration: true,

@@ -54,6 +54,7 @@ const NAMES: Record<MuscleGroup, readonly string[]> = {
     'side shoulders',
     'rear shoulders',
     'rear deltoids',
+    'rear delts',
     'rotator cuff',
   ],
   biceps: ['biceps', 'brachialis'],
@@ -98,3 +99,46 @@ const GROUPS_BY_CATEGORY: Record<Category, readonly MuscleGroup[]> = {
 /** Muscle groups offered for a body part; every group for 'all'. */
 export const muscleGroupsFor = (category: Category | 'all'): readonly MuscleGroup[] =>
   category === 'all' ? MUSCLE_GROUPS : GROUPS_BY_CATEGORY[category];
+
+/** The muscle groups of the exercise's target muscle (its first one). */
+export const targetGroupsOf = (muscles: readonly string[]): readonly MuscleGroup[] =>
+  muscles[0] === undefined ? [] : muscleGroupsOf(muscles[0]);
+
+/** Training split of the strength days. Triceps go with push, biceps with pull. */
+export type TrainingSplit = 'push' | 'pull' | 'legs' | 'core';
+
+const SPLIT_OF_GROUP: Record<MuscleGroup, TrainingSplit | null> = {
+  chest: 'push',
+  shoulders: 'push',
+  triceps: 'push',
+  biceps: 'pull',
+  forearms: 'pull',
+  upper_back: 'pull',
+  lats: 'pull',
+  lower_back: 'core',
+  abs: 'core',
+  obliques: 'core',
+  hips: 'legs',
+  glutes: 'legs',
+  quads: 'legs',
+  hamstrings: 'legs',
+  calves: 'legs',
+  cardio: null,
+};
+
+/** Rear shoulders are pulled (reverse fly, face pull): they belong to pull day. */
+const REAR_SHOULDERS = new Set(['rear shoulders', 'rear deltoids', 'rear delts']);
+
+/** Split of an exercise from its target muscle, else its body part; null for cardio. */
+export function splitOf(e: {
+  category: Category;
+  muscles: readonly string[];
+}): TrainingSplit | null {
+  if (e.category === 'cardio') return null;
+  const target = e.muscles[0]?.trim().toLowerCase();
+  if (target !== undefined && REAR_SHOULDERS.has(target)) return 'pull';
+  const group = target === undefined ? undefined : muscleGroupsOf(target)[0];
+  const split = group === undefined ? null : SPLIT_OF_GROUP[group];
+  if (split) return split;
+  return e.category === 'lower' ? 'legs' : e.category === 'core' ? 'core' : null;
+}

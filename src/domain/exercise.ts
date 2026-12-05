@@ -42,12 +42,12 @@ export const isLoaded = (e: Pick<ExerciseDef, 'implement'>) => e.implement !== n
  * Keeps one exercise per bodyweight variant chain: the active variant when known and present,
  * otherwise the easiest one in the list.
  */
-export function collapseVariantChains(
-  exercises: readonly ExerciseDef[],
+export function collapseVariantChains<T extends ExerciseDef>(
+  exercises: readonly T[],
   activeVariantByChain: ReadonlyMap<string, string>,
-): ExerciseDef[] {
-  const byChain = new Map<string, ExerciseDef[]>();
-  const out: ExerciseDef[] = [];
+): T[] {
+  const byChain = new Map<string, T[]>();
+  const out: T[] = [];
   for (const e of exercises) {
     if (!e.variantChain) out.push(e);
     else byChain.set(e.variantChain, [...(byChain.get(e.variantChain) ?? []), e]);

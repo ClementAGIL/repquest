@@ -2,7 +2,10 @@
 import type { CardioPlan } from '@/domain/cardio';
 import { suggestedTestKg } from '@/domain/calibration';
 import { planLoad, type PlateInventory } from '@/domain/plates';
+import { MUSCLE_LABELS } from '@/domain/muscles';
 import type { Prescription } from '@/domain/prescription';
+import type { DayProgram } from '@/domain/program';
+import { DAY_TYPE_LABEL } from '@/domain/rotation';
 import type { Block, Implement } from '@/domain/types';
 
 import { formatKg } from './format';
@@ -11,6 +14,7 @@ export const BLOCK_LABELS: Record<`${Block}`, string> = {
   '1': 'Block 1 · the essentials',
   '2': 'Block 2',
   '3': 'Block 3',
+  '4': 'Block 4',
   finisher: 'Cardio finisher (optional)',
 };
 
@@ -73,9 +77,19 @@ export function plannedLoadText(
   implement: Implement | null,
   emptyKg: number,
   inventory: PlateInventory,
+  compound = true,
 ): string | null {
   if (!implement) return null;
   if (p.loadKg !== null) return loadText(p.loadKg, implement, emptyKg, inventory);
   if (!p.isCalibration) return null;
-  return `Test set, start around ${loadText(suggestedTestKg(emptyKg), implement, emptyKg, inventory)}`;
+  const start = suggestedTestKg(emptyKg, compound);
+  return `Test set, start around ${loadText(start, implement, emptyKg, inventory)}`;
+}
+
+/** "Push · chest, shoulders, triceps", "Isolation · Chest, Triceps". */
+export function dayTitle(program: Pick<DayProgram, 'dayType' | 'focus'>): string {
+  const label = DAY_TYPE_LABEL[program.dayType];
+  return program.focus?.length
+    ? `${label} · ${program.focus.map((g) => MUSCLE_LABELS[g]).join(', ')}`
+    : label;
 }

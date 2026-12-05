@@ -17,9 +17,10 @@ const MINIMUM = [
   { value: '10', label: '10 min' },
 ] as const;
 const PLANNED = [
-  { value: '10', label: '10 min' },
   { value: '15', label: '15 min' },
   { value: '20', label: '20 min' },
+  { value: '25', label: '25 min' },
+  { value: '30', label: '30 min' },
 ] as const;
 const END_MODE = [
   { value: 'manual', label: 'I tap Set done' },
@@ -39,10 +40,13 @@ export function WorkoutSettingsScreen() {
           value={String(settings.minDailyMinutes) as '5' | '10'}
           onChange={(v) => update({ minDailyMinutes: Number(v) })}
         />
-        <SectionHeader title="Planned session" hint="Sets per exercise follow this time." />
+        <SectionHeader
+          title="Planned session"
+          hint="3 exercises (4 from 25 min, 4 on isolation days); sets follow this time."
+        />
         <ChipGroup
           options={PLANNED}
-          value={String(w.plannedMinutes) as '10' | '15' | '20'}
+          value={String(w.plannedMinutes) as (typeof PLANNED)[number]['value']}
           onChange={(v) => updateWorkout({ plannedMinutes: Number(v) })}
         />
         <ToggleRow
@@ -50,6 +54,12 @@ export function WorkoutSettingsScreen() {
           description="An optional 5 minutes at the end."
           value={settings.finisherEnabled}
           onChange={(finisherEnabled) => update({ finisherEnabled })}
+        />
+        <ToggleRow
+          label="Weekly circuit"
+          description="Replaces the second cardio day: 4 exercises back to back, 40 s on, 20 s off."
+          value={settings.circuitDay}
+          onChange={(circuitDay) => update({ circuitDay })}
         />
       </Card>
       <Card style={styles.card}>

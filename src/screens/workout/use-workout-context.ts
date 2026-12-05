@@ -18,20 +18,19 @@ export function useWorkoutContext() {
       if (step.loadKg === null || !implement) return null;
       return loadText(step.loadKg, implement, emptyKgOf(implement), inventory);
     };
-    /** Empty weight of the exercise's bar or dumbbell (0 for bodyweight moves). */
-    const emptyKgOfExercise = (id: string) => {
-      const implement = defs.get(id)?.implement;
-      return implement ? emptyKgOf(implement) : 0;
+    /** Load a test set of the exercise starts from (lighter for single-joint moves). */
+    const testKgOf = (id: string) => {
+      const def = defs.get(id);
+      return suggestedTestKg(def?.implement ? emptyKgOf(def.implement) : 0, def?.compound);
     };
     /** Load to start a test set from, with its plates; null for bodyweight moves. */
     const testLoadOf = (id: string): string | null => {
       const implement = defs.get(id)?.implement;
       if (!implement) return null;
-      const empty = emptyKgOf(implement);
-      return loadText(suggestedTestKg(empty), implement, empty, inventory);
+      return loadText(testKgOf(id), implement, emptyKgOf(implement), inventory);
     };
     const nameOf = (id: string) => defs.get(id)?.name ?? id;
-    return { defs, loadOf, emptyKgOfExercise, testLoadOf, nameOf };
+    return { defs, loadOf, testKgOf, testLoadOf, nameOf };
   });
   return ctx;
 }

@@ -59,7 +59,13 @@ const webUrl = z
   .max(2000)
   .nullable()
   .optional();
-const block = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal('finisher')]);
+const block = z.union([
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(4),
+  z.literal('finisher'),
+]);
 const feeling = z
   .int()
   .min(1)
@@ -96,7 +102,16 @@ export const backupSchema = z.object({
     exerciseState: rows(createInsertSchema(exerciseState), 20_000),
     session: rows(
       createInsertSchema(session).extend({
-        dayType: z.enum(['upper', 'circuit', 'lower', 'cardio']),
+        dayType: z.enum([
+          'push',
+          'pull',
+          'legs',
+          'isolation',
+          'cardio',
+          'circuit',
+          'upper',
+          'lower',
+        ]),
       }),
     ),
     sessionExercise: rows(

@@ -15,9 +15,12 @@ export const RECALIBRATION_MARGIN = 4;
 export const RECALIBRATE_AFTER_DAYS = 21;
 /** First test load offered when nothing is known (one bar or one dumbbell). */
 export const DEFAULT_TEST_KG = 10;
+/** Lighter start for single-joint moves (curl, kickback, lateral raise). */
+export const ISOLATION_TEST_KG = 4;
 
 /** Test load to start from: the default, never below the empty bar or handle. */
-export const suggestedTestKg = (emptyKg: number) => Math.max(DEFAULT_TEST_KG, emptyKg);
+export const suggestedTestKg = (emptyKg: number, compound = true) =>
+  Math.max(compound ? DEFAULT_TEST_KG : ISOLATION_TEST_KG, emptyKg);
 
 export function estimateOneRepMax(loadKg: number, reps: number, repsInReserve = 0): number {
   if (loadKg <= 0 || reps <= 0) return 0;

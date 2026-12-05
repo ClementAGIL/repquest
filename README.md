@@ -14,7 +14,8 @@ loads, reps and cardio progress automatically. Built with Expo and React Native.
   timers, beeps that duck your music, vibrations, optional tempo mode, 1–5 feeling per exercise.
 - **Automatic progression**: calibration test set, double progression (reps, then +2 kg),
   bodyweight variant chains, cardio duration then intervals.
-- **Rotation**: upper body → circuit → lower body → cardio, advancing on validated days.
+- **Rotation**: push → legs and core → cardio → pull → isolation → cardio → isolation, advancing
+  on validated days; isolation days work the most rested muscles; an optional weekly circuit.
 - **Anti-procrastination reminders**: per-weekday schedules, follow-up nudge, "Just 1 set" action,
   evening commitment for tomorrow, equipment prep, absence nudges, Sunday weekly review.
 - **Progress**: 12-week calendar, stats, records, measurements, XP, levels and badges.

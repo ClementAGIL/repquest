@@ -13,7 +13,7 @@ export interface WorkoutSettings {
 }
 
 export const DEFAULT_WORKOUT_SETTINGS: WorkoutSettings = {
-  plannedMinutes: 15,
+  plannedMinutes: 20,
   restLoadedSec: 60,
   restUnloadedSec: 30,
   secPerRep: 3,

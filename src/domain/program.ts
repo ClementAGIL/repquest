@@ -2,8 +2,10 @@
  * R2: today's program, built in 5-minute blocks from the user's own exercise list.
  * Deterministic: the same inputs (date + validated days) always give the same program.
  */
-import { finisherPlan, planCardio, type CardioPlan, type CardioState } from './cardio';
+import { planCardio, type CardioPlan, type CardioState } from './cardio';
 import { isLoaded, type ExerciseDef } from './exercise';
+import type { MuscleGroup } from './muscles';
+import { isolationDay, strengthDay } from './program-days';
 import {
   BLOCK_SECONDS,
   prescribe,
@@ -13,6 +15,7 @@ import {
 } from './prescription';
 import { hashString, seededRandom, shuffled, type Random } from './random';
 import { dayTypeFor } from './rotation';
+import type { TrainingRecord } from './training-history';
 import type { Block, Category, DayType, EquipmentId, IsoDate } from './types';
 
 export const CIRCUIT_WORK_SEC = 40;
@@ -40,9 +43,18 @@ export type PlannedItem =
     }
   | { type: 'cardio'; block: Block; exerciseId: string; plan: CardioPlan };
 
+/** Bumped when the program rules change: a stored program of another format is rebuilt. */
+export const PROGRAM_FORMAT = 2;
+
+/** An exercise of the user's list, with the muscles it works (target first). */
+export type ProgramExercise = ExerciseDef & { muscles: readonly string[] };
+
 export interface DayProgram {
+  format?: number;
   date: IsoDate;
   dayType: DayType;
+  /** Isolation day: the muscle groups it turns around. */
+  focus?: MuscleGroup[];
   items: PlannedItem[];
   estimatedSec: number;
 }
@@ -51,99 +63,55 @@ export interface ProgramInput {
   date: IsoDate;
   validatedFullDays: number;
   /** Selected AND unlocked exercises, variant chains already collapsed. */
-  exercises: readonly ExerciseDef[];
+  exercises: readonly ProgramExercise[];
   progress: ReadonlyMap<string, ExerciseProgress>;
   /** Main exercise of the previous session of each day type (avoid repeating it). */
   lastMainByDayType: Partial<Record<DayType, string>>;
   settings: WorkoutSettings;
   cardio: CardioState;
   includeFinisher: boolean;
+  /** Weekly circuit instead of the second cardio day. */
+  circuitDay: boolean;
+  /** Exercises done in the last two weeks (isolation days rest the muscles). */
+  history: readonly TrainingRecord[];
 }
 
 const usesCardioMachine = (e: ExerciseDef) =>
   e.requires.some((g) => g.length > 0 && g.every((id) => CARDIO_MACHINES.includes(id)));
 const isCardioWork = (e: ExerciseDef) => e.category === 'cardio';
 
-/** Higher = more important for progression: loaded compound > loaded > bodyweight. */
-const priority = (e: ExerciseDef) => (isLoaded(e) ? (e.compound ? 2 : 1) : 0);
-
-function pickMain(pool: ExerciseDef[], avoidId: string | undefined, random: Random) {
-  const fresh = pool.filter((e) => e.id !== avoidId);
-  const candidates = fresh.length > 0 ? fresh : pool;
-  const best = Math.max(...candidates.map(priority));
-  return shuffled(
-    candidates.filter((e) => priority(e) === best),
-    random,
-  )[0];
-}
-
 export function buildDayProgram(input: ProgramInput): DayProgram {
-  const dayType = dayTypeFor(input.validatedFullDays);
+  const dayType = dayTypeFor(input.validatedFullDays, input.circuitDay);
   const random = seededRandom(hashString(`${input.date}#${input.validatedFullDays}`));
-  const items =
-    dayType === 'circuit'
-      ? circuitDay(input, random)
-      : dayType === 'cardio'
-        ? cardioDay(input, random)
-        : strengthDay(input, dayType, random);
+  let items: PlannedItem[];
+  let focus: MuscleGroup[] | undefined;
+  switch (dayType) {
+    case 'push':
+    case 'pull':
+    case 'legs':
+      items = strengthDay(input, dayType, random);
+      break;
+    case 'isolation': {
+      const day = isolationDay(input, random);
+      [items, focus] =
+        day.items.length > 0 ? [day.items, day.focus] : [circuitDay(input, random), undefined];
+      break;
+    }
+    case 'circuit':
+      items = circuitDay(input, random);
+      break;
+    case 'cardio':
+      items = cardioDay(input, random);
+      break;
+  }
   return {
+    format: PROGRAM_FORMAT,
     date: input.date,
     dayType,
+    ...(focus ? { focus } : {}),
     items,
     estimatedSec: items.reduce((s, i) => s + itemSec(i), 0),
   };
-}
-
-function blockCount(settings: WorkoutSettings) {
-  return Math.min(3, Math.max(1, Math.round(settings.plannedMinutes / 5)));
-}
-
-function strengthDay(input: ProgramInput, dayType: DayType, random: Random): PlannedItem[] {
-  const category: Category = dayType === 'lower' ? 'lower' : 'upper';
-  const pool = input.exercises.filter((e) => e.category === category);
-  const core = shuffled(
-    input.exercises.filter((e) => e.category === 'core'),
-    random,
-  );
-  const blocks = blockCount(input.settings);
-  const chosen: ExerciseDef[] = [];
-
-  const main = pickMain(pool, input.lastMainByDayType[dayType], random);
-  if (main) chosen.push(main);
-  if (blocks >= 2) {
-    const second = pickMain(
-      pool.filter((e) => e.id !== main?.id),
-      undefined,
-      random,
-    );
-    if (second) chosen.push(second);
-  }
-  if (blocks >= 3) {
-    const third =
-      core[0] ??
-      shuffled(
-        pool.filter((e) => !chosen.includes(e)),
-        random,
-      )[0];
-    if (third) chosen.push(third);
-  }
-
-  const items: PlannedItem[] = chosen.map((e, i) => ({
-    type: 'exercise',
-    block: (i + 1) as 1 | 2 | 3,
-    exerciseId: e.id,
-    prescription: prescribe(e, input.progress.get(e.id), input.settings),
-  }));
-  const finisher = shuffled(input.exercises.filter(isCardioWork), random)[0];
-  if (input.includeFinisher && finisher) {
-    items.push({
-      type: 'cardio',
-      block: 'finisher',
-      exerciseId: finisher.id,
-      plan: finisherPlan(),
-    });
-  }
-  return items;
 }
 
 function circuitDay(input: ProgramInput, random: Random): PlannedItem[] {
@@ -196,8 +164,9 @@ export function itemSec(item: PlannedItem): number {
  * It counts for the streak but does not advance the rotation.
  */
 export function buildMinimumProgram(input: ProgramInput): DayProgram | null {
-  const dayType = dayTypeFor(input.validatedFullDays);
-  const category: Category = dayType === 'lower' ? 'lower' : dayType === 'upper' ? 'upper' : 'core';
+  const dayType = dayTypeFor(input.validatedFullDays, input.circuitDay);
+  const category: Category =
+    dayType === 'legs' ? 'lower' : dayType === 'push' || dayType === 'pull' ? 'upper' : 'core';
   const simple = (e: ExerciseDef) => !isLoaded(e) && !usesCardioMachine(e);
   const random = seededRandom(hashString(`${input.date}#min`));
   const pick =

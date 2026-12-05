@@ -42,7 +42,12 @@ export type EquipmentId = BuiltInEquipmentId | CustomEquipmentId;
 export type EquipmentRequirement = EquipmentId[][];
 
 export type Category = 'upper' | 'lower' | 'core' | 'cardio';
-export type DayType = 'upper' | 'circuit' | 'lower' | 'cardio';
+/**
+ * Day types of the rotation. 'upper' and 'lower' belong to the first rotation (before
+ * 2026-12-05) and stay valid for stored sessions only.
+ */
+export type DayType =
+  'push' | 'pull' | 'legs' | 'isolation' | 'cardio' | 'circuit' | 'upper' | 'lower';
 
 /** What a load is put on; drives the plate calculator (sides to load). */
 export type Implement = 'barbell' | 'ez_bar' | 'dumbbell_pair' | 'dumbbell_single' | 'kettlebell';
@@ -52,7 +57,7 @@ export type SetEndMode = 'manual' | 'tempo';
 export type ExerciseSource = 'starter' | 'library' | 'custom';
 export type Side = 'L' | 'R';
 export type Feeling = 1 | 2 | 3 | 4 | 5;
-export type Block = 1 | 2 | 3 | 'finisher';
+export type Block = 1 | 2 | 3 | 4 | 'finisher';
 
 export type CardioMachine = 'exercise_bike' | 'treadmill' | 'jump_rope' | 'rower' | 'elliptical';
 export type CardioMode = 'endurance' | 'intervals';

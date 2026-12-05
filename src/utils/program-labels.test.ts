@@ -2,6 +2,7 @@ import type { Prescription } from '@/domain/prescription';
 
 import {
   cardioText,
+  dayTitle,
   loadText,
   plannedLoadText,
   platesText,
@@ -61,5 +62,14 @@ describe('plannedLoadText', () => {
       'Test set, start around 10 kg per dumbbell · each end: 2 × 2 kg',
     );
     expect(plannedLoadText({ loadKg: null, isCalibration: false }, null, 0, plates)).toBeNull();
+  });
+});
+
+describe('dayTitle', () => {
+  it('names the day, and the muscles of an isolation day', () => {
+    expect(dayTitle({ dayType: 'legs' })).toBe('Legs and core');
+    expect(dayTitle({ dayType: 'isolation', focus: ['chest', 'triceps'] })).toBe(
+      'Isolation · Chest, Triceps',
+    );
   });
 });

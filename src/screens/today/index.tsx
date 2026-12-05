@@ -5,9 +5,9 @@ import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
-import { DAY_TYPE_LABEL } from '@/domain/rotation';
 import { useToday } from '@/hooks/use-today';
 import { spacing } from '@/theme';
+import { dayTitle } from '@/utils/program-labels';
 
 import { DayGauge } from './day-gauge';
 import { GearList } from './gear-list';
@@ -30,7 +30,7 @@ export function TodayScreen() {
       <ReminderWarning />
       <DayGauge seconds={stats.todaySeconds} minMinutes={today.minDailyMinutes} done={done} />
       <Card style={styles.card}>
-        <AppText variant="heading">{DAY_TYPE_LABEL[program.dayType]}</AppText>
+        <AppText variant="heading">{dayTitle(program)}</AppText>
         <AppText tone="muted">
           About {Math.max(1, Math.round(program.estimatedSec / 60))} min
         </AppText>

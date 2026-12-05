@@ -22,7 +22,13 @@ function loadsOf(today: TodayData) {
     const def = today.defs.get(item.exerciseId);
     if (!def?.implement) continue;
     const empty = today.emptyKgOf(def.implement);
-    const load = plannedLoadText(item.prescription, def.implement, empty, today.inventory);
+    const load = plannedLoadText(
+      item.prescription,
+      def.implement,
+      empty,
+      today.inventory,
+      def.compound,
+    );
     if (load) out.push({ name: def.name, load });
   }
   return out;

@@ -97,7 +97,7 @@ export function WorkoutScreen() {
           key={calibrationIndex}
           state={state}
           index={calibrationIndex}
-          emptyKg={ctx.emptyKgOfExercise(state.steps[calibrationIndex]!.exerciseId)}
+          startKg={ctx.testKgOf(state.steps[calibrationIndex]!.exerciseId)}
           send={send}
         />
       ) : null}

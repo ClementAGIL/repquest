@@ -3,6 +3,7 @@ import {
   MUSCLE_LABELS,
   muscleGroupsFor,
   muscleGroupsOf,
+  splitOf,
   worksMuscle,
 } from './muscles';
 
@@ -40,5 +41,23 @@ describe('muscle groups per body part', () => {
   it('puts every group in exactly one body part', () => {
     const parts = (['upper', 'lower', 'core', 'cardio'] as const).flatMap(muscleGroupsFor);
     expect([...parts].sort()).toEqual([...MUSCLE_GROUPS].sort());
+  });
+});
+
+describe('splitOf', () => {
+  const upper = (muscles: string[]) => splitOf({ category: 'upper', muscles });
+  it('puts triceps with push and biceps and rear shoulders with pull', () => {
+    expect(upper(['pectorals', 'triceps'])).toBe('push');
+    expect(upper(['triceps'])).toBe('push');
+    expect(upper(['biceps'])).toBe('pull');
+    expect(upper(['rear deltoids'])).toBe('pull');
+    expect(upper(['shoulders'])).toBe('push');
+  });
+
+  it('uses the body part when the target muscle is unknown, nothing for cardio', () => {
+    expect(splitOf({ category: 'lower', muscles: [] })).toBe('legs');
+    expect(splitOf({ category: 'core', muscles: ['full body'] })).toBe('core');
+    expect(upper([])).toBeNull();
+    expect(splitOf({ category: 'cardio', muscles: ['legs'] })).toBeNull();
   });
 });

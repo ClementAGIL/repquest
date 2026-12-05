@@ -6,7 +6,6 @@ import { Card } from '@/components/card';
 import { ChipGroup } from '@/components/chip-group';
 import { SectionHeader } from '@/components/section-header';
 import { Stepper } from '@/components/stepper';
-import { suggestedTestKg } from '@/domain/calibration';
 import type { WorkoutEvent, WorkoutState } from '@/domain/workout-machine';
 import { spacing } from '@/theme';
 
@@ -20,7 +19,8 @@ const RIR = [
 type Props = {
   state: WorkoutState;
   index: number;
-  emptyKg: number;
+  /** Load the form starts from when the set has none yet. */
+  startKg: number;
   send: (e: WorkoutEvent) => void;
 };
 
@@ -28,10 +28,10 @@ type Props = {
  * F9: the test set of a loaded exercise. The load also becomes the planned load of the next sets;
  * the session end turns load × reps × reps in reserve into the working load.
  */
-export function CalibrationForm({ state, index, emptyKg, send }: Props) {
+export function CalibrationForm({ state, index, startKg, send }: Props) {
   const step = state.steps[index]!;
   const record = state.records[index]!;
-  const [kg, setKg] = useState(record.doneKg ?? suggestedTestKg(emptyKg));
+  const [kg, setKg] = useState(record.doneKg ?? startKg);
   const [reps, setReps] = useState(record.doneReps ?? 8);
   const [rir, setRir] = useState(record.repsInReserve ?? 2);
 

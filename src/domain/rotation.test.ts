@@ -1,14 +1,13 @@
-import { dayTypeFor } from './rotation';
+import { dayTypeFor, ROTATION } from './rotation';
 
 describe('dayTypeFor', () => {
-  it('cycles upper → circuit → lower → cardio on validated days', () => {
-    expect([0, 1, 2, 3, 4, 9].map(dayTypeFor)).toEqual([
-      'upper',
-      'circuit',
-      'lower',
-      'cardio',
-      'upper',
-      'circuit',
-    ]);
+  it('cycles push → legs → cardio → pull → isolation → cardio → isolation on validated days', () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map((n) => dayTypeFor(n))).toEqual([...ROTATION, 'push']);
+  });
+
+  it('puts the weekly circuit on the second cardio day when it is on', () => {
+    expect(dayTypeFor(2, true)).toBe('cardio');
+    expect(dayTypeFor(5, true)).toBe('circuit');
+    expect(dayTypeFor(12, true)).toBe('circuit');
   });
 });

@@ -41,7 +41,13 @@ function ItemRow({ item, today }: { item: PlannedItem; today: TodayData }) {
       const def = today.defs.get(item.exerciseId);
       const p = item.prescription;
       const load = def?.implement
-        ? plannedLoadText(p, def.implement, today.emptyKgOf(def.implement), today.inventory)
+        ? plannedLoadText(
+            p,
+            def.implement,
+            today.emptyKgOf(def.implement),
+            today.inventory,
+            def.compound,
+          )
         : null;
       return (
         <Row title={nameOf(item.exerciseId)} lines={[prescriptionText(p, !!def?.perSide), load]} />
