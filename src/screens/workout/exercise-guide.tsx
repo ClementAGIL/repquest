@@ -1,10 +1,11 @@
-import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { ExerciseAnimation } from '@/components/exercise-animation';
+import { MuscleTags } from '@/components/muscle-tags';
 import type { ExerciseView } from '@/db/exercise-view';
-import { colors, minTouchTarget, radius, spacing } from '@/theme';
+import { minTouchTarget, spacing } from '@/theme';
 
 type Props = {
   exercise: ExerciseView | undefined;
@@ -21,13 +22,15 @@ export function ExerciseGuide({ exercise, compact }: Props) {
   return (
     <View style={styles.guide}>
       {media ? (
-        <Image
-          source={media}
-          style={[styles.media, compact && styles.compact]}
-          contentFit="contain"
+        <ExerciseAnimation
+          uri={media}
+          muscles={exercise.muscles}
+          compact={compact}
           accessibilityLabel={`How to do ${exercise.name}`}
         />
-      ) : null}
+      ) : (
+        <MuscleTags muscles={exercise.muscles} />
+      )}
       {!compact && exercise.cue ? <AppText tone="muted">{exercise.cue}</AppText> : null}
       {!compact && steps.length > 0 ? (
         <>
@@ -56,12 +59,5 @@ export function ExerciseGuide({ exercise, compact }: Props) {
 
 const styles = StyleSheet.create({
   guide: { gap: spacing.sm },
-  media: {
-    width: '100%',
-    height: 240,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceRaised,
-  },
-  compact: { height: 140 },
   toggle: { minHeight: minTouchTarget, justifyContent: 'center' },
 });

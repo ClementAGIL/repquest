@@ -24,8 +24,9 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
   (with image, with video, image + video). Body part, muscle and media filters are drop-downs; the
   muscle list groups the free-text muscle names (16 groups: chest, glutes, quads…) and only lists
   the muscles of the chosen body part.
-- Exercise card: the muscles worked show as tags under the animation, the target muscle first and
-  highlighted.
+- Exercise card and workout: the animation shows at a fixed size (180 dp, 140 dp during a set) so
+  the 180 px library GIFs stay sharp, with the muscles worked as tags beside it (target first,
+  highlighted).
 - An imported library can give the starter exercises an animation and steps (43 of 53 with the
   current builder).
 

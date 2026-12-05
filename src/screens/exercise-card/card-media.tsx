@@ -6,6 +6,7 @@ import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { CommitField } from '@/components/commit-field';
+import { ExerciseAnimation } from '@/components/exercise-animation';
 import { MuscleTags } from '@/components/muscle-tags';
 import { SectionHeader } from '@/components/section-header';
 import { db } from '@/db/client';
@@ -25,8 +26,12 @@ export function CardMedia({ exercise }: { exercise: ExerciseView }) {
   return (
     <Card style={styles.card}>
       {exercise.mediaUri ? (
-        <View>
-          <Image source={exercise.mediaUri} style={styles.media} contentFit="contain" />
+        <View style={styles.animation}>
+          <ExerciseAnimation
+            uri={exercise.mediaUri}
+            muscles={exercise.muscles}
+            accessibilityLabel={`How to do ${exercise.name}`}
+          />
           {attribution ? (
             <AppText variant="caption" tone="muted">
               {attribution}
@@ -38,7 +43,7 @@ export function CardMedia({ exercise }: { exercise: ExerciseView }) {
         <Image source={exercise.imageUri} style={styles.media} contentFit="cover" />
       ) : null}
       {exercise.videoUri ? <LocalVideo uri={exercise.videoUri} /> : null}
-      <MuscleTags muscles={exercise.muscles} />
+      {exercise.mediaUri ? null : <MuscleTags muscles={exercise.muscles} />}
 
       <SectionHeader title="My media" />
       <View style={styles.row}>
@@ -97,5 +102,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.surfaceRaised,
   },
+  animation: { gap: spacing.sm },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });
