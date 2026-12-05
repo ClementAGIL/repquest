@@ -2,6 +2,8 @@
  * Muscle groups for filtering. Exercise data names muscles freely ("delts", "deltoids",
  * "shoulders"...): each known name maps to one or more canonical groups.
  */
+import type { Category } from './types';
+
 export const MUSCLE_GROUPS = [
   'chest',
   'shoulders',
@@ -84,3 +86,15 @@ export const muscleGroupsOf = (name: string): readonly MuscleGroup[] =>
 /** True when one of the exercise's muscles belongs to the group. */
 export const worksMuscle = (muscles: readonly string[], group: MuscleGroup) =>
   muscles.some((m) => muscleGroupsOf(m).includes(group));
+
+/** The groups each body part lists in the Muscle filter (in MUSCLE_GROUPS order). */
+const GROUPS_BY_CATEGORY: Record<Category, readonly MuscleGroup[]> = {
+  upper: ['chest', 'shoulders', 'biceps', 'triceps', 'forearms', 'upper_back', 'lats'],
+  lower: ['hips', 'glutes', 'quads', 'hamstrings', 'calves'],
+  core: ['lower_back', 'abs', 'obliques'],
+  cardio: ['cardio'],
+};
+
+/** Muscle groups offered for a body part; every group for 'all'. */
+export const muscleGroupsFor = (category: Category | 'all'): readonly MuscleGroup[] =>
+  category === 'all' ? MUSCLE_GROUPS : GROUPS_BY_CATEGORY[category];

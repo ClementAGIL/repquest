@@ -1,5 +1,11 @@
 import { makeExercise } from './__fixtures__/exercises';
-import { filterExercises, searchKey, selectionGroup, type ExerciseFilter } from './exercise-filter';
+import {
+  filterExercises,
+  searchKey,
+  selectionGroup,
+  withCategory,
+  type ExerciseFilter,
+} from './exercise-filter';
 import type { EquipmentId } from './types';
 
 const ex = (
@@ -96,5 +102,14 @@ describe('selectionGroup', () => {
     ];
     expect(selectionGroup(chain[0]!, chain)).toEqual(['a', 'b']);
     expect(selectionGroup(chain[2]!, chain)).toEqual(['c']);
+  });
+});
+
+describe('withCategory', () => {
+  it('keeps a muscle of the new body part and drops one of another', () => {
+    const glutes: ExerciseFilter = { ...all, muscle: 'glutes' };
+    expect(withCategory(glutes, 'lower')).toEqual({ ...glutes, category: 'lower' });
+    expect(withCategory(glutes, 'upper')).toEqual({ ...all, category: 'upper' });
+    expect(withCategory(glutes, 'all').muscle).toBe('glutes');
   });
 });

@@ -1,6 +1,6 @@
 /** Exercises tab: search, category and scope filters over the exercises the user can see. */
 import { isUnlocked, type ExerciseDef } from './exercise';
-import { worksMuscle, type MuscleGroup } from './muscles';
+import { muscleGroupsFor, worksMuscle, type MuscleGroup } from './muscles';
 import type { Category, EquipmentId } from './types';
 
 export type ExerciseScope = 'mine' | 'available';
@@ -74,4 +74,10 @@ export function filterExercises<T extends Filterable>(
 export function selectionGroup(exercise: ExerciseDef, all: readonly ExerciseDef[]): string[] {
   if (!exercise.variantChain) return [exercise.id];
   return all.filter((e) => e.variantChain === exercise.variantChain).map((e) => e.id);
+}
+
+/** Changes the body part and drops a muscle that does not belong to it. */
+export function withCategory(filter: ExerciseFilter, category: Category | 'all'): ExerciseFilter {
+  const fits = filter.muscle === 'all' || muscleGroupsFor(category).includes(filter.muscle);
+  return { ...filter, category, muscle: fits ? filter.muscle : 'all' };
 }

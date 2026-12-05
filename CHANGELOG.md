@@ -22,7 +22,8 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
 - Fixed: ticking an exercise in the Exercises tab did not update the list.
 - Exercises tab: ticks show at once; rows show favourite, image and video icons; a media filter
   (with image, with video, image + video). Body part, muscle and media filters are drop-downs; the
-  muscle list groups the free-text muscle names (16 groups: chest, glutes, quads…).
+  muscle list groups the free-text muscle names (16 groups: chest, glutes, quads…) and only lists
+  the muscles of the chosen body part.
 - An imported library can give the starter exercises an animation and steps (43 of 53 with the
   current builder).
 

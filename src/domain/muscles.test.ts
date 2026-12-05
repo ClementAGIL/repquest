@@ -1,4 +1,10 @@
-import { MUSCLE_GROUPS, MUSCLE_LABELS, muscleGroupsOf, worksMuscle } from './muscles';
+import {
+  MUSCLE_GROUPS,
+  MUSCLE_LABELS,
+  muscleGroupsFor,
+  muscleGroupsOf,
+  worksMuscle,
+} from './muscles';
 
 describe('muscle groups', () => {
   it('maps synonyms to one group, ignoring case and spaces', () => {
@@ -21,5 +27,18 @@ describe('muscle groups', () => {
 
   it('has a label for every group', () => {
     for (const g of MUSCLE_GROUPS) expect(MUSCLE_LABELS[g]).toBeTruthy();
+  });
+});
+
+describe('muscle groups per body part', () => {
+  it('lists only the groups of the body part', () => {
+    expect(muscleGroupsFor('upper')).not.toContain('quads');
+    expect(muscleGroupsFor('lower')).toEqual(['hips', 'glutes', 'quads', 'hamstrings', 'calves']);
+    expect(muscleGroupsFor('all')).toEqual(MUSCLE_GROUPS);
+  });
+
+  it('puts every group in exactly one body part', () => {
+    const parts = (['upper', 'lower', 'core', 'cardio'] as const).flatMap(muscleGroupsFor);
+    expect([...parts].sort()).toEqual([...MUSCLE_GROUPS].sort());
   });
 });

@@ -6,9 +6,10 @@ import { Button } from '@/components/button';
 import { ChipGroup } from '@/components/chip-group';
 import { Select } from '@/components/select';
 import { TextField } from '@/components/text-field';
-import type { ExerciseFilter } from '@/domain/exercise-filter';
+import { withCategory, type ExerciseFilter } from '@/domain/exercise-filter';
 import { CATEGORIES, CATEGORY_LABELS } from '@/domain/exercise-selection';
-import { MUSCLE_GROUPS, MUSCLE_LABELS } from '@/domain/muscles';
+import { MUSCLE_LABELS, muscleGroupsFor } from '@/domain/muscles';
+import type { Category } from '@/domain/types';
 import { spacing } from '@/theme';
 
 const SCOPES = [
@@ -23,10 +24,10 @@ const MEDIA_OPTIONS = [
   { value: 'both', label: 'Image + video' },
 ] as const;
 
-const MUSCLE_OPTIONS = [
-  { value: 'all', label: 'All' },
-  ...MUSCLE_GROUPS.map((m) => ({ value: m, label: MUSCLE_LABELS[m] })),
-] as const;
+const muscleOptions = (category: Category | 'all') => [
+  { value: 'all' as const, label: 'All' },
+  ...muscleGroupsFor(category).map((m) => ({ value: m, label: MUSCLE_LABELS[m] })),
+];
 
 const CATEGORY_OPTIONS = [
   { value: 'all', label: 'All' },
@@ -59,11 +60,11 @@ export function ExercisesHeader({ filter, onChange, count }: Props) {
           label="Body part"
           options={CATEGORY_OPTIONS}
           value={filter.category}
-          onChange={(category) => set({ category })}
+          onChange={(category) => onChange(withCategory(filter, category))}
         />
         <Select
           label="Muscle"
-          options={MUSCLE_OPTIONS}
+          options={muscleOptions(filter.category)}
           value={filter.muscle}
           onChange={(muscle) => set({ muscle })}
         />
