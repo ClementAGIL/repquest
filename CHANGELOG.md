@@ -17,6 +17,9 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
   the load of every loaded exercise.
 - Fixed: no beeps when the phone was on silent or vibrate (they now follow the media volume).
 - Fixed: the set timer restarted at 0 after a pause.
+- Smoother short splash: no more sweat flash or 3.7× rush (at most 2.2×, 2.5 s); the reminder
+  plan is rebuilt after the splash instead of during it.
+- Fixed: ticking an exercise in the Exercises tab did not update the list.
 - An imported library can give the starter exercises an animation and steps (43 of 53 with the
   current builder).
 

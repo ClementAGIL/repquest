@@ -25,6 +25,8 @@ The decisions below **override the spec** where they differ.
   optional; exercises for not-owned equipment present but hidden until unlocked; Sunday-evening
   weekly review **yes**. Push-up / squat counts are asked in onboarding.
 - Native splash: background `#16181D` only, no image; the animated splash takes over.
+- Splash (2026-12-05): the SHORT timeline was re-cut for smoothness (≤ 2.2× speed, jumps only
+  between identical pictures, 2.52 s); `splashFrame` and the full timeline stay as in the spec.
 - Data: expo-sqlite + Drizzle ORM with generated migrations; Zustand for UI/session state.
 - **Exercise library licensing**: the repo and the APK contain no third-party data or media. The app
   ships only our own starter library (~40 exercises). The full library is produced by a local script
