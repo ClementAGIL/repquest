@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ChipGroup } from '@/components/chip-group';
+import { Select } from '@/components/select';
 import { TextField } from '@/components/text-field';
 import type { ExerciseFilter } from '@/domain/exercise-filter';
 import { CATEGORIES, CATEGORY_LABELS } from '@/domain/exercise-selection';
@@ -15,7 +16,7 @@ const SCOPES = [
 ] as const;
 
 const MEDIA_OPTIONS = [
-  { value: 'any', label: 'Any media' },
+  { value: 'any', label: 'Any' },
   { value: 'image', label: 'With image' },
   { value: 'video', label: 'With video' },
   { value: 'both', label: 'Image + video' },
@@ -47,16 +48,20 @@ export function ExercisesHeader({ filter, onChange, count }: Props) {
         autoCorrect={false}
       />
       <ChipGroup options={SCOPES} value={filter.scope} onChange={(scope) => set({ scope })} />
-      <ChipGroup
-        options={CATEGORY_OPTIONS}
-        value={filter.category}
-        onChange={(category) => set({ category })}
-      />
-      <ChipGroup
-        options={MEDIA_OPTIONS}
-        value={filter.media}
-        onChange={(media) => set({ media })}
-      />
+      <View style={styles.selects}>
+        <Select
+          label="Body part"
+          options={CATEGORY_OPTIONS}
+          value={filter.category}
+          onChange={(category) => set({ category })}
+        />
+        <Select
+          label="Media"
+          options={MEDIA_OPTIONS}
+          value={filter.media}
+          onChange={(media) => set({ media })}
+        />
+      </View>
       <AppText variant="caption" tone="muted">
         {count} exercise{count === 1 ? '' : 's'}. Tick to add to your list.
       </AppText>
@@ -68,4 +73,5 @@ const styles = StyleSheet.create({
   header: { gap: spacing.md, marginBottom: spacing.sm },
   titleRow: { flexDirection: 'row', alignItems: 'center' },
   title: { flex: 1 },
+  selects: { flexDirection: 'row', gap: spacing.sm },
 });
