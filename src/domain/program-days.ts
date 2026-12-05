@@ -21,34 +21,62 @@ const PER_GROUP = 2;
 const priority = (e: ProgramExercise) => (isLoaded(e) ? (e.compound ? 2 : 1) : 0);
 
 /**
- * Picks up to `count` exercises: the strongest first (not `avoidId`, the previous main, when
- * another one exists), then preferably one whose target muscle is not covered yet.
+ * Muscles a strength day always works, in this order (each entry: any of its groups). The
+ * remaining places go to the day's other muscles.
+ */
+const REQUIRED: Record<'push' | 'pull' | 'legs', readonly (readonly MuscleGroup[])[]> = {
+  push: [['chest'], ['triceps']],
+  pull: [['upper_back', 'lats'], ['biceps']],
+  legs: [],
+};
+
+/**
+ * Picks up to `count` exercises: first the strongest one for each required muscle (the first
+ * pick is not `avoidId`, the previous main, when another one fits), then preferably one per
+ * muscle not covered yet. Loaded compound lifts come first in the result.
  */
 export function pickCovering(
   pool: readonly ProgramExercise[],
   count: number,
   avoidId: string | undefined,
   random: Random,
+  required: readonly (readonly MuscleGroup[])[] = [],
 ): ProgramExercise[] {
   const order = shuffled(pool, random);
   const chosen: ProgramExercise[] = [];
   const covered = new Set<MuscleGroup>();
-  while (chosen.length < count) {
-    let best: ProgramExercise | undefined;
-    let bestScore = -1;
-    for (const e of order) {
-      if (chosen.includes(e)) continue;
-      if (chosen.length === 0 && e.id === avoidId && order.length > 1) continue;
-      const groups = targetGroupsOf(e.muscles);
-      const fresh = groups.length > 0 && groups.every((g) => !covered.has(g));
-      const score = (fresh ? 10 : 0) + priority(e);
-      if (score > bestScore) [best, bestScore] = [e, score];
-    }
-    if (!best) break;
-    chosen.push(best);
-    for (const g of targetGroupsOf(best.muscles)) covered.add(g);
+  const add = (e: ProgramExercise) => {
+    chosen.push(e);
+    for (const g of targetGroupsOf(e.muscles)) covered.add(g);
+  };
+  const best = (score: (e: ProgramExercise) => number | null) => {
+    const open = order.filter((e) => !chosen.includes(e) && score(e) !== null);
+    const allowed =
+      chosen.length === 0 && open.length > 1 ? open.filter((e) => e.id !== avoidId) : open;
+    let top: ProgramExercise | undefined;
+    for (const e of allowed) if (!top || score(e)! > score(top)!) top = e;
+    return top;
+  };
+
+  for (const groups of required) {
+    if (chosen.length >= count) break;
+    if (groups.some((g) => covered.has(g))) continue;
+    const e = best((x) =>
+      targetGroupsOf(x.muscles).some((g) => groups.includes(g)) ? priority(x) : null,
+    );
+    if (e) add(e);
   }
-  return chosen;
+  while (chosen.length < count) {
+    const e = best((x) => {
+      const groups = targetGroupsOf(x.muscles);
+      const fresh = groups.length > 0 && groups.every((g) => !covered.has(g));
+      return (fresh ? 10 : 0) + priority(x);
+    });
+    if (!e) break;
+    add(e);
+  }
+  // Stable: among equals, the pick order stays.
+  return chosen.sort((a, b) => priority(b) - priority(a));
 }
 
 function exerciseItems(
@@ -87,7 +115,7 @@ export function strengthDay(
     );
     chosen = [...legs, ...pickCovering(core, count - legs.length, undefined, random)];
   } else {
-    chosen = pickCovering(ofSplit(input, dayType), count, avoid, random);
+    chosen = pickCovering(ofSplit(input, dayType), count, avoid, random, REQUIRED[dayType]);
   }
   const items = exerciseItems(chosen, input, count);
   const finisher = shuffled(

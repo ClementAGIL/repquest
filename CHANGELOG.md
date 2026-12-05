@@ -13,6 +13,8 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
   one exercise per muscle of the day not covered yet. Isolation days plan 4 single-joint
   exercises, 2 per muscle group, picking the groups that rested longest (never one trained the
   day before); Today names them ("Isolation · Chest, Triceps").
+- Push days always work chest and triceps, pull days back and biceps; the other places go to
+  the day's other muscles, loaded compound lifts first.
 - Planned session: 15 to 30 min, 20 min by default.
 - Settings › Workout › Weekly circuit (off by default): the circuit replaces the second cardio day.
 - Test sets of single-joint exercises start around 4 kg instead of 10 kg.

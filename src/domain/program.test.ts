@@ -119,6 +119,28 @@ describe('buildDayProgram', () => {
     expect(['row', 'pullover']).toContain(strength[0]);
   });
 
+  it('always works chest and triceps on push days, back and biceps on pull days', () => {
+    const targets = (p: DayProgram) => ids(p).map((id) => ALL.find((e) => e.id === id)!.muscles[0]);
+    for (let day = 0; day < 10; day++) {
+      const date = `2026-12-${10 + day}`;
+      const push = targets(buildDayProgram(input({ date, validatedFullDays: DAY.push + 7 * day })));
+      expect(push).toEqual(expect.arrayContaining(['triceps']));
+      expect(push.some((m) => m === 'chest' || m === 'upper chest')).toBe(true);
+      const pull = targets(buildDayProgram(input({ date, validatedFullDays: DAY.pull + 7 * day })));
+      expect(pull.some((m) => m === 'upper back' || m === 'lats')).toBe(true);
+      expect(pull).toEqual(expect.arrayContaining(['biceps']));
+    }
+  });
+
+  it('puts the loaded compound lifts first', () => {
+    const p = buildDayProgram(input({ validatedFullDays: DAY.pull, includeFinisher: false }));
+    const compound = ids(p).map((id) => ALL.find((e) => e.id === id)!.compound);
+    expect(compound[0]).toBe(true);
+    // Never a compound lift after a single-joint one.
+    const firstSingle = compound.indexOf(false);
+    if (firstSingle >= 0) expect(compound.slice(firstSingle)).not.toContain(true);
+  });
+
   it('builds a legs day: leg exercises, then one core exercise', () => {
     const p = buildDayProgram(input({ validatedFullDays: DAY.legs, includeFinisher: false }));
     expect(p.dayType).toBe('legs');

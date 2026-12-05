@@ -43,7 +43,8 @@ The decisions below **override the spec** where they differ.
 - **Rotation (2026-12-05, overrides the spec's upper → circuit → lower → cardio and 10–15 min)**:
   push → legs + core → cardio → pull → isolation → cardio → isolation, advancing on validated
   full days. Triceps go with push, biceps and rear shoulders with pull (`splitOf` in
-  `muscles.ts`, from the target muscle = the first one). At least 3 exercises (4 from 25 min);
+  `muscles.ts`, from the target muscle = the first one). Push always has chest + triceps, pull
+  back + biceps (`REQUIRED` in `program-days.ts`). At least 3 exercises (4 from 25 min);
   isolation days take 4 single-joint exercises, 2 per muscle group, rested groups first (not
   trained today or yesterday). Default planned session 20 min. The circuit stays as an opt-in
   "Weekly circuit" setting that replaces the second cardio day. Single-joint test sets start at
