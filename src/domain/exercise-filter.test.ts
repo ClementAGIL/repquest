@@ -23,10 +23,28 @@ const list = [
   ex('Incline press', { requires: [['bench_incline']] }, true),
   ex('Squat', { category: 'lower' }),
 ];
-const all: ExerciseFilter = { query: '', category: 'all', scope: 'available', media: 'any' };
+const all: ExerciseFilter = {
+  query: '',
+  category: 'all',
+  scope: 'available',
+  muscle: 'all',
+  media: 'any',
+};
 const names = (xs: { name: string }[]) => xs.map((x) => x.name);
 
 describe('filterExercises', () => {
+  it('filters by muscle group, whatever the muscle is called', () => {
+    const list = [
+      { ...ex('Press'), muscles: ['Delts', 'triceps'] },
+      { ...ex('Raise'), muscles: ['shoulders'] },
+      { ...ex('Curl'), muscles: ['biceps'] },
+    ];
+    expect(names(filterExercises(list, owned, { ...all, muscle: 'shoulders' }))).toEqual([
+      'Press',
+      'Raise',
+    ]);
+  });
+
   it('filters by media: image (animation or photo), video (file or link), or both', () => {
     const media = [
       { ...ex('Gif'), mediaUri: 'file:///gif' },

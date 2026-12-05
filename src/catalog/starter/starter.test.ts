@@ -1,5 +1,6 @@
 import { DEFAULT_OWNED } from '@/domain/equipment';
 import { isUnlocked } from '@/domain/exercise';
+import { muscleGroupsOf } from '@/domain/muscles';
 import type { Category, EquipmentId } from '@/domain/types';
 
 import { libraryExercisesFileSchema } from '../library-schema';
@@ -34,5 +35,14 @@ describe('starter library', () => {
     for (const orders of chains.values()) {
       expect([...orders].sort()).toEqual(orders.map((_, i) => i + 1));
     }
+  });
+});
+
+describe('starter muscles', () => {
+  it('belong to a muscle group (so the Muscle filter finds them)', () => {
+    const unknown = STARTER_EXERCISES.flatMap((e) => e.muscles).filter(
+      (m) => m !== 'full body' && muscleGroupsOf(m).length === 0,
+    );
+    expect(unknown).toEqual([]);
   });
 });

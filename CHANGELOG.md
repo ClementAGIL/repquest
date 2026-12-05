@@ -21,7 +21,8 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
   plan is rebuilt after the splash instead of during it.
 - Fixed: ticking an exercise in the Exercises tab did not update the list.
 - Exercises tab: ticks show at once; rows show favourite, image and video icons; a media filter
-  (with image, with video, image + video).
+  (with image, with video, image + video). Body part, muscle and media filters are drop-downs; the
+  muscle list groups the free-text muscle names (16 groups: chest, glutes, quads…).
 - An imported library can give the starter exercises an animation and steps (43 of 53 with the
   current builder).
 

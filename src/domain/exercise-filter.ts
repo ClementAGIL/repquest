@@ -1,5 +1,6 @@
 /** Exercises tab: search, category and scope filters over the exercises the user can see. */
 import { isUnlocked, type ExerciseDef } from './exercise';
+import { worksMuscle, type MuscleGroup } from './muscles';
 import type { Category, EquipmentId } from './types';
 
 export type ExerciseScope = 'mine' | 'available';
@@ -10,6 +11,7 @@ export interface ExerciseFilter {
   query: string;
   category: Category | 'all';
   scope: ExerciseScope;
+  muscle: MuscleGroup | 'all';
   media: MediaFilter;
 }
 
@@ -60,6 +62,7 @@ export function filterExercises<T extends Filterable>(
     if (filter.scope === 'mine' ? !e.selected : !e.selected && !isUnlocked(e.requires, owned))
       return false;
     if (filter.category !== 'all' && e.category !== filter.category) return false;
+    if (filter.muscle !== 'all' && !worksMuscle(e.muscles, filter.muscle)) return false;
     if (!matchesMedia(e, filter.media)) return false;
     if (words.length === 0) return true;
     const haystack = searchKey([e.name, ...e.muscles].join(' '));

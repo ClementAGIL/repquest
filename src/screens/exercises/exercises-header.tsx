@@ -8,6 +8,7 @@ import { Select } from '@/components/select';
 import { TextField } from '@/components/text-field';
 import type { ExerciseFilter } from '@/domain/exercise-filter';
 import { CATEGORIES, CATEGORY_LABELS } from '@/domain/exercise-selection';
+import { MUSCLE_GROUPS, MUSCLE_LABELS } from '@/domain/muscles';
 import { spacing } from '@/theme';
 
 const SCOPES = [
@@ -20,6 +21,11 @@ const MEDIA_OPTIONS = [
   { value: 'image', label: 'With image' },
   { value: 'video', label: 'With video' },
   { value: 'both', label: 'Image + video' },
+] as const;
+
+const MUSCLE_OPTIONS = [
+  { value: 'all', label: 'All' },
+  ...MUSCLE_GROUPS.map((m) => ({ value: m, label: MUSCLE_LABELS[m] })),
 ] as const;
 
 const CATEGORY_OPTIONS = [
@@ -55,6 +61,14 @@ export function ExercisesHeader({ filter, onChange, count }: Props) {
           value={filter.category}
           onChange={(category) => set({ category })}
         />
+        <Select
+          label="Muscle"
+          options={MUSCLE_OPTIONS}
+          value={filter.muscle}
+          onChange={(muscle) => set({ muscle })}
+        />
+      </View>
+      <View style={styles.selects}>
         <Select
           label="Media"
           options={MEDIA_OPTIONS}

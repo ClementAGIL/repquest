@@ -25,6 +25,7 @@ export function ExercisesScreen() {
     query: '',
     category: 'all',
     scope: 'mine',
+    muscle: 'all',
     media: 'any',
   });
   const [pending, setPending] = useState<Pending>({ on: [], checked: new Map() });
@@ -76,7 +77,10 @@ export function ExercisesScreen() {
         }
         ListEmptyComponent={
           <AppText tone="muted">
-            {filter.scope === 'mine' && !filter.query && filter.media === 'any'
+            {filter.scope === 'mine' &&
+            !filter.query &&
+            filter.muscle === 'all' &&
+            filter.media === 'any'
               ? 'Your list is empty. Switch to "Available" to add exercises.'
               : 'No exercise matches.'}
           </AppText>
