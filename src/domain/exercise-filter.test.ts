@@ -10,6 +10,10 @@ const ex = (
   ...makeExercise({ id, name: id, ...patch }),
   selected,
   muscles: ['chest'],
+  mediaUri: null as string | null,
+  imageUri: null as string | null,
+  videoUri: null as string | null,
+  videoUrl: null as string | null,
 });
 
 const owned = new Set<EquipmentId>(['bodyweight']);
@@ -19,10 +23,26 @@ const list = [
   ex('Incline press', { requires: [['bench_incline']] }, true),
   ex('Squat', { category: 'lower' }),
 ];
-const all: ExerciseFilter = { query: '', category: 'all', scope: 'available' };
+const all: ExerciseFilter = { query: '', category: 'all', scope: 'available', media: 'any' };
 const names = (xs: { name: string }[]) => xs.map((x) => x.name);
 
 describe('filterExercises', () => {
+  it('filters by media: image (animation or photo), video (file or link), or both', () => {
+    const media = [
+      { ...ex('Gif'), mediaUri: 'file:///gif' },
+      { ...ex('Photo'), imageUri: 'file:///jpg' },
+      { ...ex('Link'), videoUrl: 'https://youtu.be/x' },
+      { ...ex('Full'), mediaUri: 'file:///gif', videoUri: 'file:///mp4' },
+      ex('Bare'),
+    ];
+    const run = (m: ExerciseFilter['media']) =>
+      names(filterExercises(media, owned, { ...all, media: m }));
+    expect(run('any')).toHaveLength(5);
+    expect(run('image')).toEqual(['Gif', 'Photo', 'Full']);
+    expect(run('video')).toEqual(['Link', 'Full']);
+    expect(run('both')).toEqual(['Full']);
+  });
+
   it('shows unlocked exercises and selected ones, hides locked ones', () => {
     expect(names(filterExercises(list, owned, all))).toEqual(['Push-up', 'Incline press', 'Squat']);
   });

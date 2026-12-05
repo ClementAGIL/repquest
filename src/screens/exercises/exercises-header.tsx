@@ -14,6 +14,13 @@ const SCOPES = [
   { value: 'available', label: 'Available' },
 ] as const;
 
+const MEDIA_OPTIONS = [
+  { value: 'any', label: 'Any media' },
+  { value: 'image', label: 'With image' },
+  { value: 'video', label: 'With video' },
+  { value: 'both', label: 'Image + video' },
+] as const;
+
 const CATEGORY_OPTIONS = [
   { value: 'all', label: 'All' },
   ...CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABELS[c] })),
@@ -44,6 +51,11 @@ export function ExercisesHeader({ filter, onChange, count }: Props) {
         options={CATEGORY_OPTIONS}
         value={filter.category}
         onChange={(category) => set({ category })}
+      />
+      <ChipGroup
+        options={MEDIA_OPTIONS}
+        value={filter.media}
+        onChange={(media) => set({ media })}
       />
       <AppText variant="caption" tone="muted">
         {count} exercise{count === 1 ? '' : 's'}. Tick to add to your list.

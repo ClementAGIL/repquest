@@ -3,14 +3,41 @@ import { isUnlocked, type ExerciseDef } from './exercise';
 import type { Category, EquipmentId } from './types';
 
 export type ExerciseScope = 'mine' | 'available';
+/** Media an exercise must have: an image (animation or photo), a video (file or link), both. */
+export type MediaFilter = 'any' | 'image' | 'video' | 'both';
 
 export interface ExerciseFilter {
   query: string;
   category: Category | 'all';
   scope: ExerciseScope;
+  media: MediaFilter;
 }
 
-type Filterable = ExerciseDef & { selected: boolean; muscles: readonly string[] };
+/** Where an exercise's image and video can come from. */
+export interface ExerciseMedia {
+  mediaUri: string | null;
+  imageUri: string | null;
+  videoUri: string | null;
+  videoUrl: string | null;
+}
+
+export const hasImage = (e: ExerciseMedia) => e.mediaUri !== null || e.imageUri !== null;
+export const hasVideo = (e: ExerciseMedia) => e.videoUri !== null || e.videoUrl !== null;
+
+function matchesMedia(e: ExerciseMedia, media: MediaFilter): boolean {
+  switch (media) {
+    case 'any':
+      return true;
+    case 'image':
+      return hasImage(e);
+    case 'video':
+      return hasVideo(e);
+    case 'both':
+      return hasImage(e) && hasVideo(e);
+  }
+}
+
+type Filterable = ExerciseDef & ExerciseMedia & { selected: boolean; muscles: readonly string[] };
 
 /** Lower case without accents, for search. */
 export const searchKey = (text: string) =>
@@ -33,6 +60,7 @@ export function filterExercises<T extends Filterable>(
     if (filter.scope === 'mine' ? !e.selected : !e.selected && !isUnlocked(e.requires, owned))
       return false;
     if (filter.category !== 'all' && e.category !== filter.category) return false;
+    if (!matchesMedia(e, filter.media)) return false;
     if (words.length === 0) return true;
     const haystack = searchKey([e.name, ...e.muscles].join(' '));
     return words.every((w) => haystack.includes(w));
