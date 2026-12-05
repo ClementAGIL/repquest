@@ -78,6 +78,8 @@ function RootNavigator() {
           name="progress/exercise/[id]"
           options={{ ...pageHeader, title: 'Exercise' }}
         />
+        <Stack.Screen name="progress/sessions" options={{ ...pageHeader, title: 'Sessions' }} />
+        <Stack.Screen name="progress/session/[id]" options={{ ...pageHeader, title: 'Session' }} />
         <Stack.Screen
           name="progress/measurements"
           options={{ ...pageHeader, title: 'Measurements' }}

@@ -13,12 +13,13 @@ import { shortDate } from '@/utils/format';
 
 import { BadgeList } from './badge-list';
 import { CalendarGrid } from './calendar-grid';
+import { RecentSessions } from './recent-sessions';
 import { StatGrid } from './stat-grid';
 import { useProgress } from './use-progress';
 
 /** F6: streaks, calendar, weekly minutes, level and badges, then per-exercise history. */
 export function ProgressScreen() {
-  const { overview, exercises } = useProgress();
+  const { overview, sessions, exercises } = useProgress();
   const { level } = overview;
   const weeks = overview.weeks.map((w) => ({
     key: w.weekStart,
@@ -34,6 +35,7 @@ export function ProgressScreen() {
         <SectionHeader title="Last 12 weeks" />
         <CalendarGrid weeks={overview.calendar} />
       </Card>
+      <RecentSessions sessions={sessions} />
       <Card style={styles.card}>
         <SectionHeader title="Minutes per week" />
         <BarChart data={weeks} />

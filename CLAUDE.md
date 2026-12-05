@@ -152,6 +152,7 @@ src/theme.ts      design tokens: colors, spacing, radius, typography
   `weights-editor`, `reminder-schedule-editor`). They read the DB once on mount and write through;
   free-text values use `CommitField` (commits whenever the text parses).
 - Progress: `calendar.ts`, `badges.ts`, `exercise-history.ts` (domain); `src/db/progress-repository.ts`,
+  `session-history-repository.ts` (past sessions; texts in `src/utils/session-labels.ts`),
   `measurement-repository.ts`; charts in `src/components/bar-chart.tsx` / `line-chart.tsx`.
 - Backup: `src/db/backup-schema.ts` (Zod, format `repquest-backup` v1, user-media paths only),
   `backup-repository.ts` (export, `clearUserData`, `restoreBackup` in one transaction),

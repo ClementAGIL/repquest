@@ -4,14 +4,12 @@ import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import type { Feeling } from '@/domain/types';
 import { spacing } from '@/theme';
+import { FEELING_LABELS } from '@/utils/session-labels';
 
-const FEELINGS: { value: Feeling; label: string }[] = [
-  { value: 1, label: '1 · Too easy' },
-  { value: 2, label: '2 · Easy' },
-  { value: 3, label: '3 · Just right' },
-  { value: 4, label: '4 · Hard' },
-  { value: 5, label: '5 · Too hard' },
-];
+const FEELINGS = ([1, 2, 3, 4, 5] as const).map((value) => ({
+  value,
+  label: `${value} · ${FEELING_LABELS[value]}`,
+}));
 
 type Props = { exerciseName: string; onPick: (f: Feeling) => void };
 
