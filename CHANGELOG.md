@@ -16,6 +16,9 @@ The app is not released yet: everything is under _Unreleased_, grouped by delive
 - Planned session: 15 to 30 min, 20 min by default.
 - Settings › Workout › Weekly circuit (off by default): the circuit replaces the second cardio day.
 - Test sets of single-joint exercises start around 4 kg instead of 10 kg.
+- Progress › Sessions: the latest sessions, then every session; each one shows its day, effort
+  time, status and every exercise with its sets ("20 kg: 8, 8, 7 reps"), cardio and feeling.
+- Today › Next 7 days: today and the six next days of the rotation, if every day is trained.
 
 ### Workout improvements (after testing step 6)
 

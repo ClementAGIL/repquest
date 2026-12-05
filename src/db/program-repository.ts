@@ -94,6 +94,26 @@ export function validatedFullDays(db: Database): number {
   return dates.length;
 }
 
+/**
+ * Rotation index of tomorrow's day: today's day still counts when today is not validated by a
+ * full session yet (it is then done today and tomorrow is the next one).
+ */
+export function nextRotationIndex(db: Database, today: IsoDate): number {
+  const doneToday = db
+    .select({ id: session.id })
+    .from(session)
+    .where(
+      and(
+        eq(session.date, today),
+        eq(session.validated, true),
+        eq(session.minimal, false),
+        eq(session.bonus, false),
+      ),
+    )
+    .get();
+  return validatedFullDays(db) + (doneToday ? 0 : 1);
+}
+
 export const getCardioState = (db: Database): CardioState =>
   getValue<CardioState>(db, 'cardio_state') ?? INITIAL_CARDIO_STATE;
 

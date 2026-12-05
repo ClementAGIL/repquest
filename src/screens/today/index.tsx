@@ -14,6 +14,7 @@ import { GearList } from './gear-list';
 import { ProgramList } from './program-list';
 import { ReminderWarning } from './reminder-warning';
 import { TodayHeader } from './today-header';
+import { WeekAhead } from './week-ahead';
 
 const start = (mode: 'full' | 'minimum' | 'bonus') =>
   router.push({ pathname: '/workout', params: { mode } });
@@ -60,11 +61,12 @@ export function TodayScreen() {
           </>
         )}
       </View>
+      <WeekAhead days={today.upcoming} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   card: { gap: spacing.sm },
-  actions: { gap: spacing.sm, paddingBottom: spacing.xl },
+  actions: { gap: spacing.sm },
 });
