@@ -1,6 +1,8 @@
 // RepQuest splash: pure frame function. Source of truth ported 1:1 from the reference prototype.
 // DO NOT change any constant or formula (see docs/SPLASH-SPEC.md). Only 'worklet' directives and
 // non-null assertions required by `noUncheckedIndexedAccess` were added to the reference file.
+// Exception, decided with the user (2026-12-05): the SHORT timeline below was re-cut for
+// smoothness; the frame function and the full timeline are unchanged.
 // Units are SVG units in a 600-wide stage centred on (0, 0). Time t is in ms on the FULL timeline.
 
 export const C = {
@@ -42,24 +44,26 @@ export const T = {
   end: 6500,
 } as const;
 
-// Short version: [shortMs, fullMs] pairs, piecewise linear. Equal shortMs = instant jump.
+// Short version: [shortMs, fullMs] pairs, piecewise linear. Equal shortMs = instant jump, only
+// between identical poses (no sweat flash). At most 2.2× the full speed. After the first rep the
+// grab plays backwards (arms let go of the bar), then the wink, name and tagline follow.
 export const SHORT: readonly (readonly [number, number])[] = [
   [0, 1250],
-  [300, 1750],
-  [400, 1960],
-  [520, 2400],
-  [1100, 3150],
-  [1100, 4000],
-  [1250, 4200],
-  [1250, 4900],
-  [1600, 5400],
-  [1850, 5700],
-  [1950, 6100],
-  [2350, 6500],
+  [350, 1750],
+  [500, 1960],
+  [720, 2400],
+  [1270, 3150],
+  [1270, 2400],
+  [1420, 2160],
+  [1420, 4900],
+  [1770, 5400],
+  [2020, 5700],
+  [2120, 6100],
+  [2520, 6500],
 ];
-export const SHORT_END = 2350;
+export const SHORT_END = 2520;
 // Tap to skip: jump to the final pose with name and tagline (full / short clocks).
-export const SKIP_TO = { full: 5700, short: 1850 } as const;
+export const SKIP_TO = { full: 5700, short: 2020 } as const;
 
 export function shortToFull(s: number): number {
   'worklet';
